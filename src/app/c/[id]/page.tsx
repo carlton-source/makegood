@@ -18,7 +18,9 @@ const load = cache(async (id: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await load((await params).id);
   if (!c) return { title: `No such campaign · ${site.name}` };
-  return { title: `${c.title} · ${site.name}`, description: site.thesis, openGraph: { title: c.title, description: site.thesis } };
+  // Setting these here replaces the site-wide ones, so the image has to be named again.
+  const card = { title: `${c.title} · ${site.name}`, description: site.thesis, images: ["/opengraph-image"] };
+  return { title: card.title, description: card.description, openGraph: { ...card, type: "website" }, twitter: { ...card, card: "summary_large_image" } };
 }
 
 export default function CampaignPage({ params }: Props) {
