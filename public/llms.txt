@@ -1,0 +1,14 @@
+# Makegood
+
+> If the group falls short, the first to pay get back more than they put in.
+
+Replace this with two sentences on how it works, in the words of the product itself: what happens, and what checks it. AI screens and link previews read this before anything else.
+
+## Proof
+
+- Contract on Stellar testnet: https://stellar.expert/explorer/testnet/contract/CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2
+- A campaign that missed, with all six backers refunded in one transaction: https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6
+
+## Limits
+
+Stellar testnet only, with test money. Not audited. The mechanism is known in economics as a refund bonus, or dominant assurance contract; it is not new to the world.

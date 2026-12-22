@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+/*
+ * Tokens: the only place raw values live.
+ * The world is a wall being built outdoors: sky, bricks, turf, and ink for every word.
+ * One theme on purpose. Glazed yellow means one thing only: this money earns the bonus.
+ */
+@theme {
+  /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
+  --text-display: clamp(2rem, 1.35rem + 2.7vw, 3.75rem);
+  --text-display--line-height: 1.08;
+  --text-figure: clamp(2.5rem, 2.1rem + 1.4vw, 3.5rem);
+  --text-figure--line-height: 1.05;
+  --text-h1: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
+  --text-h1--line-height: 1.12;
+  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lede--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+
+  --font-display: var(--font-hepta), serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+
+  --color-surface: #a8cdea; /* sky */
+  --color-surface-raised: #f4f8f7; /* mortar: reading surfaces */
+  --color-text: #1c1a3b;
+  --color-text-muted: #3f3d68;
+  --color-border: #1c1a3b;
+  --color-divider: #c5d0d6;
+  --color-accent: #1c1a3b;
+  --color-bonus: #ffc93c; /* glazed brick: earns the bonus */
+  --color-bonus-deep: #ffb92a;
+  --color-brick: #e07c58; /* plain brick: refunded in full, no bonus */
+  --color-brick-deep: #d9714c;
+  --color-turf: #245a39;
+  --color-danger: #a3211a;
+
+  /* Firm and critically damped (stiffness 400, damping 40): no overshoot near money. */
+  --ease-firm: linear(0, 0.0902, 0.2642, 0.4422, 0.594, 0.7127, 0.8009, 0.8641, 0.9084, 0.9389, 0.9596, 0.9735, 0.9826, 1);
+
+  /* Layout */
+  --container-page: 76rem;
+}
+
+@layer base {
+  :root {
+    --gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Inputs at 16 px, or iOS zooms the page on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 100%);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wall {
+    --row: 2rem;
+  }
+  .brick {
+    position: absolute;
+    inset-block: 1px;
+    border-radius: 2px;
+  }
+  .brick[data-kind="bonus"] {
+    background: var(--color-bonus);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), inset 0 -2px 0 rgb(120 70 0 / 0.16);
+  }
+  .brick[data-kind="bonus"][data-tone="1"] {
+    background: var(--color-bonus-deep);
+  }
+  .brick[data-kind="plain"] {
+    background: var(--color-brick);
+    box-shadow: inset 0 -2px 0 rgb(60 10 0 / 0.18);
+  }
+  .brick[data-kind="plain"][data-tone="1"] {
+    background: var(--color-brick-deep);
+  }
+  .brick[data-kind="you"] {
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--color-text);
+  }
+  .brick[data-kind="gap"] {
+    border: 1px dashed rgb(28 26 59 / 0.32);
+    background: rgb(255 255 255 / 0.16);
+  }
+  .brick[data-kind="gap"][data-early] {
+    background: rgb(255 247 219 / 0.72);
+  }
+  .brick[data-new] {
+    animation: lay 220ms var(--ease-firm) both;
+    animation-delay: calc(var(--i) * 28ms);
+  }
+
+  .press {
+    transition: transform 160ms var(--ease-firm), background-color 160ms;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .drawer-back {
+    position: fixed;
+    inset: 0;
+    background: var(--color-text);
+    opacity: calc(0.45 * (1 - var(--drawer-swipe-progress, 0)));
+    transition: opacity 220ms var(--ease-firm);
+  }
+  .drawer-back[data-starting-style],
+  .drawer-back[data-ending-style] {
+    opacity: 0;
+  }
+  .drawer {
+    transform: translateY(var(--drawer-swipe-movement-y, 0));
+    transition: transform 240ms var(--ease-firm);
+  }
+  .drawer[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .drawer[data-starting-style],
+  .drawer[data-ending-style] {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+  }
+}
+
+@media (min-width: 640px) {
+  .wall {
+    --row: 2.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .wall {
+    --row: 3.75rem;
+  }
+}
