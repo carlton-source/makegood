@@ -2,6 +2,8 @@
 
 **If the group falls short, the first to pay get back more than they put in.**
 
+![Makegood's home page: an open campaign where a pledge of 100 comes back as 110 if the target is missed, above a wall built from the pledges so far](docs/images/home.png)
+
 Group fundraising on Stellar. Whoever starts a campaign locks a bonus before anyone pledges.
 
 - **Target met:** the payee gets the money, and the bonus goes back to the organiser.
