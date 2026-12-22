@@ -1,0 +1,27 @@
+{
+  "network": "private Stellar node with testnet's settings, storage lifetime cut to 120 ledgers",
+  "protocolVersion": 30,
+  "ranAt": "2026-12-22T18:25:28.375Z",
+  "wasmHash": "24dd956c60b1e48c96d33fe0f50274da9762dbef303cbb5f94c71b44a615b095",
+  "lapsedAfterLedger": 154,
+  "readAtLedger": 161,
+  "refund": {
+    "value": 2,
+    "restored": 5,
+    "fee": 0.0048733,
+    "putIn": {
+      "Ada": 100,
+      "Tunde": 50
+    },
+    "gotBack": {
+      "Ada": 110,
+      "Tunde": 50
+    }
+  },
+  "payout": {
+    "restored": 1,
+    "fee": 0.001391,
+    "payeeReceived": 100
+  },
+  "run": "https://github.com/carlton-source/makegood/actions/runs/51134937097"
+}

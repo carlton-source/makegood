@@ -38,7 +38,7 @@ node scripts/keep-alive.mjs 14           # pay for 14 more days of storage on te
 | [contracts/campaign/src/lib.rs](contracts/campaign/src/lib.rs) | The contract. No admin and no upgrade function |
 | [contracts/campaign/src/test.rs](contracts/campaign/src/test.rs) | Its tests, including random campaigns that must always end at exactly zero |
 | [src](src) | The app. It reads everything from the contract; there is no database |
-| [scripts](scripts) | The live testnet run, the evidence checker, and the daily storage top-up |
+| [scripts](scripts) | The live testnet run, the evidence checker, the daily storage top-up, and the late-refund test |
 
 ## Limits
 
@@ -48,7 +48,7 @@ node scripts/keep-alive.mjs 14           # pay for 14 more days of storage on te
 - Campaign titles and backer names are public and permanent.
 - Someone has to send the refunds after a missed deadline. Anyone can, for everyone at once.
 - Network fees are separate from pledges and are not refunded.
-- Stellar archives storage nobody pays to keep. A daily job here pays for the test contract. An archived campaign comes back with the next transaction that uses it, which costs that sender a fee; this is tested in the contract's test suite, not yet on the live network.
+- Stellar archives storage nobody pays to keep. A daily job here pays for the test contract. An archived campaign comes back with the next transaction that uses it, which costs that sender a fee, and the app says how much before asking them to sign. We tested this on a private Stellar node with testnet's settings and a two-minute storage lifetime ([result](docs/evidence/6-refund-after-archiving.json)), because testnet itself takes a week to archive anything. Bringing back the contract's own code at testnet's prices is untested; it costs far more than a campaign.
 - When several people pledge in the same few seconds, some of the transactions fail. No pledge money moves, but the network keeps its fee. The app sends them again for its own test accounts, and asks you to try again if you use a wallet. With three test accounts at once, the last place took 20 seconds to confirm.
 - Varial can warn that a testnet account has too little XLM when it has plenty. Its own balance server was out of date when we tested; choosing “Got it” continues.
 

@@ -1,6 +1,6 @@
 # Evidence
 
-Everything here happened on Stellar testnet and can be read back from the network.
+Everything here happened on Stellar testnet and can be read back from the network, except file 6.
 
 | File | What it shows |
 |---|---|
@@ -9,6 +9,7 @@ Everything here happened on Stellar testnet and can be read back from the networ
 | [3-pledges-through-the-app.json](3-pledges-through-the-app.json) | Two pledges made through the app's own screens, each from a new browser. |
 | [4-every-screen.json](4-every-screen.json) | The rest of the app's screens: a 90-second campaign that missed and returned 55 for 50, a new campaign, three people pledging at the same moment, and a payout. |
 | [5-real-wallets.json](5-real-wallets.json) | Varial (formerly Freighter) and Albedo each signing every step: get test USDC, pledge, get 55 back for 50 after a miss, start a campaign, fill it, and pay out. |
+| [6-refund-after-archiving.json](6-refund-after-archiving.json) | A refund and a payout made after the network had archived both campaigns. It ran on a private Stellar node, not testnet, so there are no testnet transactions to read back. Rerun it from the [late-refund workflow](../../.github/workflows/late-refund.yml). |
 
 Check any file yourself. It reads every transaction back from Stellar:
 

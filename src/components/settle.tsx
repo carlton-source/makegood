@@ -15,34 +15,49 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
   const wallet = useWallet();
   const [working, setWorking] = useState<Working>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The fee to bring this campaign back from the archive, waiting for a yes. */
+  const [ask, setAsk] = useState<{ kind: Exclude<Working, null>; fee: bigint } | null>(null);
   const [sent, setSent] = useState<{ label: string; hash: string }[]>([]);
 
   async function run(kind: Exclude<Working, null>) {
+    const agreed = ask?.kind === kind ? ask.fee : BigInt(0);
     setWorking(kind);
     setError(null);
+    setAsk(null);
     let since = 0;
     let close = () => {};
     const record = (label: string, done: Done) => {
       since = Math.max(since, done.ledger);
       setSent((s) => [...s, { label, hash: done.hash }]);
     };
+    let asking = false;
+    const stop = (fee: bigint) => {
+      asking = since === 0;
+      close();
+      setAsk({ kind, fee });
+    };
     try {
       close = holdWalletWindow();
       const actions = await import("@/lib/actions");
       if (kind === "refund") {
-        const { paid, sends } = await actions.refundEveryone(c);
+        const { paid, sends, ...rest } = await actions.refundEveryone(c, agreed);
         sends.forEach((done) => record("the refund", done));
-        if (paid === 0) setError(`These backers can’t receive ${TOKEN.code} right now. Their money stays in the contract until they can.`);
+        if ("ask" in rest) stop(rest.ask);
+        else if (paid === 0) setError(`These backers can’t receive ${TOKEN.code} right now. Their money stays in the contract until they can.`);
       } else if (kind === "bonus") {
-        record("the bonus return", await actions.returnBonus(c.id));
+        const got = await actions.returnBonus(c.id, agreed);
+        if ("ask" in got) stop(got.ask);
+        else record("the bonus return", got);
       } else {
-        record("the payout", await actions.payOut(c.id));
+        const got = await actions.payOut(c.id, agreed);
+        if ("ask" in got) stop(got.ask);
+        else record("the payout", got);
       }
     } catch (e) {
       close();
       setError((e as Error).message);
     }
-    await refresh(since);
+    if (!asking) await refresh(since);
     setWorking(null);
   }
 
@@ -89,7 +104,7 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
               <button onClick={() => run("refund")} disabled={working !== null} className={`mt-3 w-full ${PRIMARY}`}>
                 {working === "refund" ? "Confirming…" : `Refund everyone ${show(owedTotal)}`}
               </button>
-              <p className="mt-2 text-text-muted">Anyone can send this. You pay a small network fee; the money only goes to the backers.</p>
+              <p className="mt-2 text-text-muted">Anyone can send this. {ask ? "The" : "You pay a small network fee; the"} money only goes to the backers.</p>
             </>
           ) : c.pledges.length > 0 ? (
             <p className="font-semibold">Missed its target. Every backer has been refunded.</p>
@@ -109,6 +124,11 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
       )}
       <div role="status" className="mt-2">
         {working !== null && wallet !== "test" && <p>Approve it in {WALLETS[wallet]}…</p>}
+        {ask && (
+          <p>
+            <strong className="font-semibold">This one costs up to {show(ask.fee)} test XLM to send.</strong> Nobody has used this campaign for a while, so the network archived it. The money is still there; the fee brings it back. Press again to go ahead.
+          </p>
+        )}
         {error && <p className="font-semibold text-danger">{error}</p>}
         {sent.map((s) => (
           <a key={s.hash} href={txUrl(s.hash)} target="_blank" rel="noreferrer" className="mr-4 inline-flex min-h-11 items-center underline underline-offset-4">

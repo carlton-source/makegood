@@ -184,6 +184,22 @@ export const openPractice = (n: NewCampaign, visitorNeeds: bigint, onStep: (s: "
     return create("helper", n);
   });
 
+/** The fee to bring storage back, when the visitor hasn't agreed to it yet. */
+export type Ask = { ask: bigint };
+
+const NOTABLE_FEE = BigInt(10_000_000); // 1 XLM. Below that there is nothing to warn about.
+
+/**
+ * The network archives a campaign nobody has used for a while. Its next transaction brings it
+ * back and pays rent for it, which can cost far more than a normal fee, so say how much first.
+ */
+function askFirst<T>(tx: Built<T>, agreed: bigint): Ask | null {
+  const { ext } = tx.simulationData.transactionData;
+  const restores = ext.type === "resourceExt" && ext.resourceExt.archivedSorobanEntries.length > 0;
+  // A little headroom, so the amount they agree to still covers the real one a moment later.
+  return restores && maxFee(tx) > NOTABLE_FEE && maxFee(tx) > agreed ? { ask: (maxFee(tx) * BigInt(105)) / BigInt(100) } : null;
+}
+
 /** The contract goes by the network's clock, which can trail this one by a few seconds. */
 async function onceOpen<T>(build: () => Promise<Built<T>>) {
   for (let tries = 0; ; tries++) {
@@ -197,7 +213,7 @@ async function onceOpen<T>(build: () => Promise<Built<T>>) {
 }
 
 /** Refunds every backer still owed, a few to a transaction. Albedo gets one transaction per click; the button stays for the rest. */
-export const refundEveryone = (c: Campaign) =>
+export const refundEveryone = (c: Campaign, agreed: bigint) =>
   guarded(async () => {
     const { client } = await clientFor("visitor");
     const sends: Done[] = [];
@@ -206,7 +222,10 @@ export const refundEveryone = (c: Campaign) =>
       if (c.pledges.slice(from, from + REFUNDS_PER_TX).every((p) => p.refunded)) continue;
       const build = () => onceOpen(() => client.refund_many({ id: c.id, from, limit: REFUNDS_PER_TX }));
       // Zero means the rest can't receive the token right now. Don't pay a fee to learn that.
-      if ((await build()).result.unwrap() === 0) continue;
+      const first = await build();
+      if (first.result.unwrap() === 0) continue;
+      const ask = askFirst(first, agreed);
+      if (ask) return { paid, sends, ...ask };
       const sent = await send(build);
       sends.push(sent.done);
       paid += sent.value;
@@ -216,14 +235,16 @@ export const refundEveryone = (c: Campaign) =>
   });
 
 /** Sends the bonus nobody earned back to the organiser. */
-export const returnBonus = (id: number) =>
+export const returnBonus = (id: number, agreed: bigint) =>
   guarded(async () => {
     const { client } = await clientFor("visitor");
-    return (await send(() => onceOpen(() => client.reclaim({ id })))).done;
+    const build = () => onceOpen(() => client.reclaim({ id }));
+    return askFirst(await build(), agreed) ?? (await send(build)).done;
   });
 
-export const payOut = (id: number) =>
+export const payOut = (id: number, agreed: bigint) =>
   guarded(async () => {
     const { client } = await clientFor("visitor");
-    return (await send(async () => checked(await client.payout({ id })))).done;
+    const build = async () => checked(await client.payout({ id }));
+    return askFirst(await build(), agreed) ?? (await send(build)).done;
   });
