@@ -1,0 +1,199 @@
+{
+  "network": "Stellar testnet",
+  "ranAt": "2026-12-22T16:15:54.862Z",
+  "contractId": "CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2",
+  "wasmHash": "24dd956c60b1e48c96d33fe0f50274da9762dbef303cbb5f94c71b44a615b095",
+  "token": {
+    "code": "TUSD",
+    "contractId": "CCMQEXOLLKRBS42LNYFHHQVUBUR2ZY3L4UU4QI6O56SCMP5UQX2GWGUT",
+    "note": "test token issued for this run, no value"
+  },
+  "campaigns": {
+    "missed": 0,
+    "met": 1,
+    "live": 2
+  },
+  "refundsPaidInOneTransaction": 6,
+  "missedCampaign": [
+    {
+      "name": "Ada",
+      "putIn": 200,
+      "gotBack": 220
+    },
+    {
+      "name": "Tunde",
+      "putIn": 150,
+      "gotBack": 165
+    },
+    {
+      "name": "Priya",
+      "putIn": 250,
+      "gotBack": 265
+    },
+    {
+      "name": "Joe",
+      "putIn": 80,
+      "gotBack": 80
+    },
+    {
+      "name": "Mei",
+      "putIn": 120,
+      "gotBack": 120
+    },
+    {
+      "name": "Sam",
+      "putIn": 40,
+      "gotBack": 40
+    }
+  ],
+  "payeeReceived": 600,
+  "contractHolds": 540,
+  "refused": [
+    {
+      "label": "a bonus that is already taken",
+      "reason": "Someone pledged first, so the bonus shown is no longer available."
+    },
+    {
+      "label": "a pledge after the deadline",
+      "reason": "This campaign is no longer taking pledges."
+    },
+    {
+      "label": "a second refund",
+      "reason": "There is nothing left to refund here."
+    }
+  ],
+  "transactions": [
+    {
+      "label": "upload contract",
+      "hash": "6878bc64db1c60a78d17d672e56335ab25a24982c22df35a3a5bbfe8d7dbe71b",
+      "ledger": 6386474,
+      "feeChargedXlm": 3310.4476176
+    },
+    {
+      "label": "create test token contract",
+      "hash": "b6e1d991a90c855cdf868616e8fe191f232990f390fe939b4cbcd4b15a61a32b",
+      "ledger": 6386475,
+      "feeChargedXlm": 14.7985259
+    },
+    {
+      "label": "give everyone test money",
+      "hash": "ee97e724835b9f2b91e6f27c01a23a511e6bee0fa2db26b00f6d1c15f13bd632",
+      "ledger": 6386475,
+      "feeChargedXlm": 0.00015
+    },
+    {
+      "label": "deploy contract",
+      "hash": "f25696bfab05a9024b3479cf682eaf758ca23ae8e1da194d3f3be97c75776209",
+      "ledger": 6386476,
+      "feeChargedXlm": 3.2336777
+    },
+    {
+      "label": "open \"New boiler for the hall\"",
+      "hash": "08deeeb7f4e0c8273c1b93da134e270149d7b42d0de999d98ee17a214342786a",
+      "ledger": 6386478,
+      "feeChargedXlm": 48.1264272
+    },
+    {
+      "label": "open \"Coach to the away final\"",
+      "hash": "3bda7a5942a24aca42fbf8dec95bee9f88caf57a1a5218bfe71e8d5bdb5ac6ea",
+      "ledger": 6386479,
+      "feeChargedXlm": 17.0377249
+    },
+    {
+      "label": "open \"Resurface the five-a-side pitch\"",
+      "hash": "1b144bd44a990a0ad9ec6590992c535777972838db4419b311d9ab4d09399371",
+      "ledger": 6386481,
+      "feeChargedXlm": 17.2864364
+    },
+    {
+      "label": "Ada pledges 200",
+      "hash": "6c857cc409f1d9e12cf7112eabe6bb5098905ddc36033d02cf9fa49cb07eef8a",
+      "ledger": 6386482,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Tunde pledges 150",
+      "hash": "f71d4ca5856c54bdc8ae111ee55e28bb8fc9386a0a078f5c54f0d22ffd429350",
+      "ledger": 6386483,
+      "feeChargedXlm": 9.203424
+    },
+    {
+      "label": "Priya pledges 250",
+      "hash": "3d371fb5fe6cd8e6606694ebf99cffd8381f7dc37361e0d4b2e4f90de43d17d8",
+      "ledger": 6386484,
+      "feeChargedXlm": 9.203424
+    },
+    {
+      "label": "Joe pledges 80",
+      "hash": "8de53eee6bf6b35fb08907218c02d10ea79ec03e340068b9ffa4911128843ff5",
+      "ledger": 6386485,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Mei pledges 120",
+      "hash": "9f00de7e1b87e8b129ac17d87b49042ad80eba3103e3b8d43e148b4ced057cd8",
+      "ledger": 6386486,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Sam pledges 40",
+      "hash": "05f3b495e42add26ddbfa62224e324b8293add859ecd823baf318f166374b40a",
+      "ledger": 6386487,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Mei pledges 250",
+      "hash": "ebf6f3fa067d9aa275b07b9bbdf644e700f6c46c9703776b8084b659146eff55",
+      "ledger": 6386489,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Joe pledges 200",
+      "hash": "ca8e2c9e0442c54ba64e2cfe3541a83e209342bb2791e70214a3cd51e1daef43",
+      "ledger": 6386490,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "Ada pledges 150",
+      "hash": "672cdb2324926ee86b2e388bca9626b507a5d69c5d2991521ae577bd0e992d6e",
+      "ledger": 6386491,
+      "feeChargedXlm": 9.0790683
+    },
+    {
+      "label": "pay the payee",
+      "hash": "e791a429aac56790567f0a628f9706e526f65e623de440928136f589ddb24aad",
+      "ledger": 6386492,
+      "feeChargedXlm": 0.0011668
+    },
+    {
+      "label": "Priya pledges 180",
+      "hash": "bc66c2d8a4cdfb4e8bd5bfbcc370f79c193007a8924656ace6b9190b28866fd3",
+      "ledger": 6386494,
+      "feeChargedXlm": 9.2034243
+    },
+    {
+      "label": "Joe pledges 60",
+      "hash": "03ace79c8cbf62b4f8cbfb3b9ba00da7bcb58a3e182de44b22289afc46295453",
+      "ledger": 6386495,
+      "feeChargedXlm": 9.0790686
+    },
+    {
+      "label": "Tunde pledges 240",
+      "hash": "12f38c695bfd215436a6fc6aec2d876781dcfd721176f3caffdb96fe26f1d434",
+      "ledger": 6386496,
+      "feeChargedXlm": 9.2034243
+    },
+    {
+      "label": "refund everyone at once",
+      "hash": "ad1f01c83ac3f96926c090dbffa688eea5766762b1b575d1628b61178d6f7add",
+      "ledger": 6386498,
+      "feeChargedXlm": 0.0034113
+    },
+    {
+      "label": "return unearned bonus",
+      "hash": "a6508ac251fb0a09e21d5b718916abba2d5322a73775b0bd8774613065a97ddf",
+      "ledger": 6386499,
+      "feeChargedXlm": 0.0003685
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "network": "Stellar testnet",
+  "note": "Two pledges made by automated browsers through the app's own screens, each with a fresh test account",
+  "transactions": [
+    { "label": "Lena pledges 60 USDC, place 4", "hash": "167cfc8fb96db8f2e883efd406e1ca3e1296ed158a88320a5c7d5658aa23ddf3" },
+    { "label": "Kofi pledges 30 USDC, place 5", "hash": "cac3d564a8c93ee9f01a55c6c459db9363d4e60ff235debeabbc895414a7032d" }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "network": "Stellar testnet",
+  "ranAt": "2026-12-22T16:19:54.336Z",
+  "contractId": "CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2",
+  "token": "Circle testnet USDC",
+  "campaigns": {
+    "missed": 3,
+    "live": 4
+  },
+  "refundTx": "dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6",
+  "transactions": [
+    {
+      "label": "Tunde swaps test XLM for USDC",
+      "hash": "7963024f7c0cc5d6dde68e9ae34445976c536fe0655e5268baf3ec0d6e7af8ca",
+      "ledger": 6386527
+    },
+    {
+      "label": "Joe swaps test XLM for USDC",
+      "hash": "db5a140b0cb93db12e16c9e532b6a675631be7f5541a55ee62b95f13e52112a0",
+      "ledger": 6386527
+    },
+    {
+      "label": "Ada swaps test XLM for USDC",
+      "hash": "63f7599aad2617183fa8113ae7f5a5163337a78e2fb3baa2269a321bb5d660cd",
+      "ledger": 6386527
+    },
+    {
+      "label": "Sam swaps test XLM for USDC",
+      "hash": "497f7bbd80b32b037ab70df58a2f014c364cd67c1c1cc835fa08a0004f435389",
+      "ledger": 6386527
+    },
+    {
+      "label": "Priya swaps test XLM for USDC",
+      "hash": "e66bafa630c03a76075419daf1f03b18925d0cf438d6ea5cfeb1753f865b8da8",
+      "ledger": 6386527
+    },
+    {
+      "label": "payee swaps test XLM for USDC",
+      "hash": "69a2e958f61353239313b96cc749e9f04c3ff465c6b1f9a30a1a6be082912685",
+      "ledger": 6386527
+    },
+    {
+      "label": "Mei swaps test XLM for USDC",
+      "hash": "bb6f3e37781189190d294ec6a1c4fe205e0c7d2f9fb53ba35f05ec925df2070d",
+      "ledger": 6386527
+    },
+    {
+      "label": "organiser swaps test XLM for USDC",
+      "hash": "f87182114e7d1aabc46cc79fd103ee2552f88e120f72ff23e294f33e3b4933d8",
+      "ledger": 6386527
+    },
+    {
+      "label": "open \"New boiler for the hall\"",
+      "hash": "b6f96ee57c28d7eb59e432e22587bfb02abc26a0d26683142f583f30221a3242",
+      "ledger": 6386528
+    },
+    {
+      "label": "open \"Resurface the five-a-side pitch\"",
+      "hash": "fb785a182063111ae7f8b4cd7274cec442cd16e44fedcd787557094c664adddd",
+      "ledger": 6386529
+    },
+    {
+      "label": "Ada pledges 200",
+      "hash": "6d7f187180b69b8fc62b849bc08d10acc35ca1b4f0f91e2ace710a53780495cf",
+      "ledger": 6386530
+    },
+    {
+      "label": "Tunde pledges 150",
+      "hash": "ba720b40046e1c0082c67b64b93d7819bc92786c5cc4678913f583920c05f95d",
+      "ledger": 6386532
+    },
+    {
+      "label": "Priya pledges 250",
+      "hash": "150a7142d4d64acd0e0eebbd8ac2b48639cc73f94e5bd7193267c5691625ed93",
+      "ledger": 6386533
+    },
+    {
+      "label": "Joe pledges 80",
+      "hash": "1d88db4aff2d932aa01afd72b57ca6c28a4489e200bc8d6af44e58dd5bd4f85d",
+      "ledger": 6386534
+    },
+    {
+      "label": "Mei pledges 120",
+      "hash": "91292c8c36ab3edc4d4fd8af8f261b2287a6e08454ba683268a57917cc617fcb",
+      "ledger": 6386535
+    },
+    {
+      "label": "Sam pledges 40",
+      "hash": "ab39dfe353862d5c747a4b6954deb7bd48fb6fed100477f1b6523113c3faff69",
+      "ledger": 6386536
+    },
+    {
+      "label": "Priya pledges 180",
+      "hash": "58798f4a8026b9f2a30a6b471c9411bf84b8890dab9f5dbd3dbb15b70d2e08fa",
+      "ledger": 6386537
+    },
+    {
+      "label": "Joe pledges 60",
+      "hash": "6f9926d7b0623ad0dbd6b2ba8a7e59e9d48be7c78aaf4c5612e1c00a2b982c6a",
+      "ledger": 6386538
+    },
+    {
+      "label": "Tunde pledges 240",
+      "hash": "df429940ebf9a4656280d73642861616697035bc60aa154a2051f21f46ebf42c",
+      "ledger": 6386539
+    },
+    {
+      "label": "refund everyone at once",
+      "hash": "dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6",
+      "ledger": 6386546
+    },
+    {
+      "label": "return unearned bonus",
+      "hash": "de9c5fc6ccfe77e4582d420b6dc2b2e27c21c3a5a7d8c19a0cd1fdfd11114a84",
+      "ledger": 6386547
+    }
+  ]
+}
