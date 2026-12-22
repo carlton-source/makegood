@@ -70,9 +70,11 @@ export function PledgeDrawer({
     if (error.kind === "bonus-taken") {
       const now = await refresh();
       const next = now ? bonusFor(terms.amount, now) : BigInt(0);
+      // The old terms are off the table, so stop showing them.
+      setTerms({ amount: terms.amount, bonus: next });
       setPhase({
         at: "failed",
-        message: `Someone pledged first, so your bonus would now be ${show(next)} ${TOKEN.code}. Nothing was sent.`,
+        message: `Someone pledged first, so ${next > 0 ? `your bonus would now be ${show(next)}` : "the bonus places are gone"}. Your ${show(terms.amount)} ${TOKEN.code} hasn’t moved.`,
         again: "Review the new terms",
       });
     } else setPhase({ at: "failed", message: error.message, again: "Try again" });
@@ -187,7 +189,7 @@ export function PledgeDrawer({
                   {terms.bonus > 0 && (
                     <p className="mt-2 text-small text-pretty">
                       <strong className="font-semibold">Your {show(terms.bonus)} bonus is protected.</strong> If someone pledges first and it would shrink, your pledge is refused and
-                      nothing leaves your account.
+                      your {show(terms.amount)} {TOKEN.code} stays with you.
                     </p>
                   )}
 
