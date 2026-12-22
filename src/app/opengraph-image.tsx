@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import site from "@/lib/site.json";
 
@@ -42,7 +44,10 @@ export default async function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "linear-gradient(#9ac8ee, #d8ecf6)", color: INK }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "44px 60px 0" }}>
-          <div style={{ fontSize: 34 }}>{site.name}</div>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 34 }}>
+            <img alt="" width={56} height={56} style={{ marginRight: 14 }} src={`data:image/svg+xml;base64,${(await readFile(join(process.cwd(), "src/app/icon.svg"))).toString("base64")}`} />
+            {site.name}
+          </div>
           <div style={{ fontSize: 66, lineHeight: 1.08, marginTop: 16, letterSpacing: -2, maxWidth: 1040, textShadow: "4px 4px 0 #7fb0d8" }}>{site.thesis}</div>
         </div>
         <img alt="" width={1200} height={290} src={`data:image/svg+xml;base64,${Buffer.from(wall()).toString("base64")}`} />

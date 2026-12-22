@@ -92,7 +92,8 @@ export function WalletButton() {
         {address ? (
           <>
             <span className="sr-only">{WALLETS[wallet]} </span>
-            {shortAddress(address)}
+            <span className="sm:hidden">…{address.slice(-4)}</span>
+            <span className="hidden sm:inline">{shortAddress(address)}</span>
           </>
         ) : (
           <>
