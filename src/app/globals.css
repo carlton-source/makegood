@@ -47,6 +47,7 @@
   --color-turf: #245a39;
   --color-danger: #a3211a;
   --color-mortar: #d3cbb8;
+  --color-on-earth: #eadfce; /* words on bare soil */
   --color-shade: #7fb0d8; /* the headline's painted shadow */
 
   /* Gravity: speeds up all the way down, then stops dead on the mortar. */
@@ -59,6 +60,8 @@
   :root {
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
     --blades: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath fill='%231f5033' d='M0 14V9L2 4L4 10L4.5 5L7 8L8 5L11 8L11.5 4L14 9L15.5 1L17 10L18 5L21 8L21.5 5L24 10L25 2L28 8L30.5 3L33 9L33.5 5L36 9L38.5 1L41 10L43.5 3L46 8L47.5 5L51 8L53.5 4L56 10L60.5 3L61 9L65.5 3L66 9L67.5 6L69 8L71.5 5L72 9L76 3L76 10L76.5 5L79 9L81.5 2L82 9L83 6L86 8L89.5 3L91 10L95 5L95 9L95.5 3L98 9L99.5 1L103 10L106.5 6L108 10L112.5 3L113 10L116 1L117 9L118.5 5L120 8V14Z'/%3E%3C/svg%3E");
+    --pebbles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1180' height='90'%3E%3Cpath fill='%231c1013' opacity='.55' d='M89.5 62.7L91.6 60.3L96.0 59.8L99.2 61.7L99.6 64.2L96.2 66.2L91.6 65.9Z'/%3E%3Cpath fill='%2387705d' d='M88.0 60.2L90.1 57.8L94.5 57.3L97.7 59.2L98.1 61.7L94.7 63.7L90.1 63.4Z'/%3E%3Cpath fill='%23a78d79' d='M88.0 60.2L90.1 57.8L94.5 57.3L97.7 59.2L93.0 60.0Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M124 31.7L124 30.8L127 30.6L128 31.3L129 32.3L127 33.1L125 33.0Z'/%3E%3Cpath fill='%236c574b' d='M122 29.2L123 28.3L125 28.1L127 28.8L127 29.8L126 30.6L123 30.5Z'/%3E%3Cpath fill='%23a78d79' d='M122 29.2L123 28.3L125 28.1L127 28.8L124 29.1Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M158 48.7L159 47.5L161 47.3L162 48.2L163 49.4L161 50.4L159 50.2Z'/%3E%3Cpath fill='%236c574b' d='M156 46.2L157 45.0L159 44.8L161 45.7L161 46.9L159 47.9L157 47.7Z'/%3E%3Cpath fill='%23a78d79' d='M156 46.2L157 45.0L159 44.8L161 45.7L158 46.1Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M192 68.3L193 67.3L195 67.1L197 67.9L197 68.9L195 69.7L193 69.5Z'/%3E%3Cpath fill='%237b6455' d='M190 65.8L191 64.8L193 64.6L195 65.4L195 66.4L193 67.2L191 67.0Z'/%3E%3Cpath fill='%23a78d79' d='M190 65.8L191 64.8L193 64.6L195 65.4L192 65.7Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M226 64.1L227 62.4L230 62.1L233 63.4L233 65.2L231 66.6L227 66.3Z'/%3E%3Cpath fill='%236c574b' d='M224 61.6L226 59.9L229 59.6L232 60.9L232 62.7L229 64.1L226 63.8Z'/%3E%3Cpath fill='%23a78d79' d='M224 61.6L226 59.9L229 59.6L232 60.9L228 61.5Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M327.5 31.0L330.7 26.8L338.0 25.9L343.6 29.3L344.9 33.6L339.0 37.2L331.2 36.5Z'/%3E%3Cpath fill='%2387705d' d='M326.0 28.5L329.2 24.3L336.5 23.4L342.1 26.8L343.4 31.1L337.5 34.7L329.7 34.0Z'/%3E%3Cpath fill='%23a78d79' d='M326.0 28.5L329.2 24.3L336.5 23.4L342.1 26.8L334.5 28.1Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M497.5 59.3L500.9 56.0L507.7 55.3L513.2 57.9L515.5 61.3L509.8 64.2L501.2 63.6Z'/%3E%3Cpath fill='%237b6455' d='M496.0 56.8L499.4 53.5L506.2 52.8L511.7 55.4L514.0 58.8L508.3 61.7L499.7 61.1Z'/%3E%3Cpath fill='%23a78d79' d='M496.0 56.8L499.4 53.5L506.2 52.8L511.7 55.4L504.5 56.5Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M532 82.5L533 81.3L535 81.0L537 82.0L537 83.2L535 84.2L533 84.0Z'/%3E%3Cpath fill='%236c574b' d='M530 80.0L531 78.8L534 78.5L535 79.5L536 80.7L534 81.7L531 81.5Z'/%3E%3Cpath fill='%23a78d79' d='M530 80.0L531 78.8L534 78.5L535 79.5L533 79.9Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M566 25.9L567 24.4L571 24.1L573 25.3L573 26.9L571 28.2L567 27.9Z'/%3E%3Cpath fill='%2387705d' d='M564 23.4L566 21.9L569 21.6L571 22.8L572 24.4L570 25.7L566 25.4Z'/%3E%3Cpath fill='%23a78d79' d='M564 23.4L566 21.9L569 21.6L571 22.8L568 23.3Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M634 31.6L635 30.2L637 29.8L639 31.0L639 32.5L638 33.8L635 33.5Z'/%3E%3Cpath fill='%237b6455' d='M632 29.1L633 27.7L636 27.3L638 28.5L638 30.0L636 31.3L633 31.0Z'/%3E%3Cpath fill='%23a78d79' d='M632 29.1L633 27.7L636 27.3L638 28.5L635 29.0Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M667.5 73.0L670.1 69.7L675.2 69.0L679.2 71.6L681.2 75.0L676.3 77.8L670.4 77.2Z'/%3E%3Cpath fill='%236c574b' d='M666.0 70.5L668.6 67.2L673.7 66.5L677.7 69.1L679.7 72.5L674.8 75.3L668.9 74.7Z'/%3E%3Cpath fill='%23a78d79' d='M666.0 70.5L668.6 67.2L673.7 66.5L677.7 69.1L672.5 70.2Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M702 57.1L703 55.2L707 54.8L709 56.3L709 58.3L707 60.0L703 59.6Z'/%3E%3Cpath fill='%2387705d' d='M700 54.6L702 52.7L705 52.3L707 53.8L708 55.8L706 57.5L702 57.1Z'/%3E%3Cpath fill='%23a78d79' d='M700 54.6L702 52.7L705 52.3L707 53.8L704 54.5Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M872 77.8L872 76.7L875 76.5L876 77.3L876 78.4L875 79.3L873 79.1Z'/%3E%3Cpath fill='%2387705d' d='M870 75.3L871 74.2L873 74.0L875 74.8L875 75.9L873 76.8L871 76.6Z'/%3E%3Cpath fill='%23a78d79' d='M870 75.3L871 74.2L873 74.0L875 74.8L872 75.2Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M906 28.6L907 27.5L909 27.2L911 28.1L912 29.3L910 30.3L907 30.1Z'/%3E%3Cpath fill='%236c574b' d='M904 26.1L905 25.0L908 24.7L910 25.6L910 26.8L908 27.8L905 27.6Z'/%3E%3Cpath fill='%23a78d79' d='M904 26.1L905 25.0L908 24.7L910 25.6L907 26.0Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M940 79.8L941 78.2L944 77.8L946 79.1L946 80.8L945 82.2L941 81.9Z'/%3E%3Cpath fill='%2387705d' d='M938 77.3L939 75.7L942 75.3L945 76.6L945 78.3L943 79.7L939 79.4Z'/%3E%3Cpath fill='%23a78d79' d='M938 77.3L939 75.7L942 75.3L945 76.6L942 77.2Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M974 75.9L975 74.3L978 73.9L980 75.3L980 76.9L979 78.4L975 78.1Z'/%3E%3Cpath fill='%236c574b' d='M972 73.4L973 71.8L976 71.4L979 72.8L979 74.4L977 75.9L974 75.6Z'/%3E%3Cpath fill='%23a78d79' d='M972 73.4L973 71.8L976 71.4L979 72.8L976 73.3Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M1007.5 51.1L1011.0 47.9L1017.9 47.2L1022.7 49.8L1023.6 53.0L1018.8 55.8L1011.1 55.3Z'/%3E%3Cpath fill='%236c574b' d='M1006.0 48.6L1009.5 45.4L1016.4 44.7L1021.2 47.3L1022.1 50.5L1017.3 53.3L1009.6 52.8Z'/%3E%3Cpath fill='%23a78d79' d='M1006.0 48.6L1009.5 45.4L1016.4 44.7L1021.2 47.3L1014.5 48.3Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M1042 44.4L1043 42.6L1046 42.2L1049 43.7L1049 45.6L1047 47.2L1043 46.9Z'/%3E%3Cpath fill='%2387705d' d='M1040 41.9L1042 40.1L1045 39.7L1048 41.2L1048 43.1L1046 44.7L1042 44.4Z'/%3E%3Cpath fill='%23a78d79' d='M1040 41.9L1042 40.1L1045 39.7L1048 41.2L1044 41.8Z'/%3E%3Cpath fill='%231c1013' opacity='.55' d='M1144 34.3L1144 33.3L1147 33.0L1148 33.9L1148 35.0L1147 36.0L1145 35.8Z'/%3E%3Cpath fill='%2387705d' d='M1142 31.8L1143 30.8L1145 30.5L1147 31.4L1147 32.5L1145 33.5L1143 33.3Z'/%3E%3Cpath fill='%23a78d79' d='M1142 31.8L1143 30.8L1145 30.5L1147 31.4L1144 31.8Z'/%3E%3C/svg%3E");
+    --footing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='76'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23b9ab90'/%3E%3Cstop offset='1' stop-color='%237c6c5a'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23a99a80'/%3E%3Cstop offset='1' stop-color='%236f604f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M5 2h160l5 4v74h-171v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M1 8l4-5h160'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M167 6h3v74h-3z'/%3E%3Cpath fill='url(%23b)' d='M181 0h232l5 4v74h-243v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M177 6l4-5h232'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M415 4h3v74h-3z'/%3E%3Cpath fill='url(%23a)' d='M429 3h126l5 4v74h-137v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M425 9l4-5h126'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M557 7h3v74h-3z'/%3E%3Cpath fill='url(%23b)' d='M571 1h198l5 4v74h-209v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M567 7l4-5h198'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M771 5h3v74h-3z'/%3E%3Cpath fill='url(%23a)' d='M785 0h252l5 4v74h-263v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M781 6l4-5h252'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M1039 4h3v74h-3z'/%3E%3Cpath fill='url(%23b)' d='M1053 2h136l5 4v74h-147v-73z'/%3E%3Cpath fill='none' stroke='%23e9dfca' stroke-width='2' opacity='.75' d='M1049 8l4-5h136'/%3E%3Cpath fill='%231a1016' opacity='.28' d='M1191 6h3v74h-3z'/%3E%3C/svg%3E");
     --gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
   }
 
@@ -262,6 +265,128 @@
     background: var(--blades) 0 0 / 120px 14px repeat-x;
   }
 
+  /* ── The ground, cut away ─────────────────────────────────── */
+  .earth {
+    --d: 7px;
+    position: relative;
+    overflow-x: clip;
+    color: var(--color-on-earth);
+    background:
+      var(--grain) 0 0 / 180px 180px,
+      var(--pebbles) 50% 0.25rem repeat-x,
+      linear-gradient(#5a4031, #46312a 7rem, #33252a 55%, #241c2e);
+  }
+  /* The underside of the turf hangs over the soil and shades it. */
+  .earth::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    background: var(--blades) 0 0 / 97px 14px repeat-x;
+    transform: scaleY(-1);
+    filter: drop-shadow(-3px -6px 4px rgb(20 10 5 / 0.55));
+  }
+  .footings {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--d) + 3px) 3px;
+    padding-top: calc(3rem + var(--d));
+  }
+  /* The socket a stone sits in: what shows when it's pushed. */
+  .stone {
+    --hi: #ebe4d3;
+    --lo: #d6cbb4;
+    --lit: #fbf7ec;
+    --side: #8b7c63;
+    position: relative;
+    color: var(--color-text);
+    background: #17101a;
+    border-radius: 3px;
+  }
+  .stone[data-laid] {
+    grid-column: 1 / -1;
+  }
+  .stone::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - 1px); /* tucked under the face, so no soil shows through */
+    left: 0;
+    right: calc(-1 * var(--d));
+    height: var(--d);
+    background: linear-gradient(100deg, var(--lit), var(--hi));
+    clip-path: polygon(0 100%, var(--d) 0, 100% 0, calc(100% - var(--d)) 100%);
+  }
+  .stone::after {
+    content: "";
+    position: absolute;
+    left: calc(100% - 1px);
+    top: calc(-1 * var(--d));
+    bottom: 0;
+    width: var(--d);
+    background: linear-gradient(90deg, var(--side), color-mix(in oklab, var(--side), #000 22%));
+    clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%);
+  }
+  .stone-face {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    border-radius: inherit;
+    background:
+      var(--grain) 0 0 / 180px 180px,
+      radial-gradient(70% 110% at 8% -15%, rgb(255 255 255 / 0.75), transparent 65%),
+      linear-gradient(var(--hi), var(--lo));
+    box-shadow:
+      inset 1.5px 2px 0 rgb(255 255 255 / 0.8),
+      inset -2px -3px 0 rgb(80 60 30 / 0.3),
+      inset 0 -14px 18px -8px rgb(80 60 30 / 0.28);
+    transition: transform 150ms var(--ease-firm), filter 150ms;
+  }
+  /* The whole stone is the link. */
+  .stone-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .stone-link:focus-visible {
+    outline: none;
+  }
+  .stone-link:focus-visible::after {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -8px;
+    border-radius: 3px;
+  }
+  @media (hover: hover) {
+    .stone:hover .stone-face {
+      filter: brightness(1.04);
+    }
+    .stone:hover .stone-link {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+  }
+  /* Pushed, it goes back into the ground, the way the wall recedes: up and to the right. */
+  .stone:active .stone-face {
+    transform: translate(calc(var(--d) * 0.7), calc(var(--d) * -0.7));
+    filter: brightness(0.94);
+    transition-duration: 40ms;
+  }
+  /* Letters cut into stone: dark under their top edge, lit along the bottom one. */
+  .incised {
+    color: #3a2f22;
+    text-shadow: 0.5px 1.5px 0 rgb(255 255 255 / 0.85), -0.5px -1px 0 rgb(30 20 5 / 0.55);
+  }
+  /* The course below, with the soil closing over it. */
+  .rubble {
+    height: 4rem;
+    margin-top: 4px;
+    background:
+      linear-gradient(transparent, #281e2b 92%),
+      var(--grain) 0 0 / 180px 180px,
+      var(--footing) -60px 0 repeat-x;
+  }
+
   /* ── Things you touch ─────────────────────────────────────── */
   /* A thick enamel sign. Whatever decides money sits on one. */
   .plate {
@@ -396,12 +521,24 @@
 }
 
 @media (min-width: 640px) {
+  .earth {
+    --d: 10px;
+  }
   .wall {
     --row: 2.75rem;
     --d: 10px;
   }
 }
 @media (min-width: 1024px) {
+  .earth {
+    --d: 14px;
+  }
+  .footings {
+    grid-template-columns: 1.7fr 1fr;
+  }
+  .stone[data-laid] {
+    grid-area: 1 / 1 / 3;
+  }
   .wall {
     --row: 3.75rem;
     --d: 14px;

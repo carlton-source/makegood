@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import site from "@/lib/site.json";
 
@@ -13,6 +14,7 @@ export default function NotFound() {
           Back to {site.name}
         </Link>
       </main>
+      <Footer />
     </>
   );
 }

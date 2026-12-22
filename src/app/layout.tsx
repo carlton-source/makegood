@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${hepta.variable} ${hanken.variable}`}>
       <body className="sky min-h-dvh font-sans antialiased">
         {/* Its own stacking layer, so nothing on the page can paint over a sheet. */}
-        <div className="isolate">{children}</div>
+        <div className="isolate flex min-h-dvh flex-col">{children}</div>
       </body>
     </html>
   );

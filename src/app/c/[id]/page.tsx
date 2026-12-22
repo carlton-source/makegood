@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import { CampaignLive } from "@/components/campaign-live";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { readCampaign } from "@/lib/read";
 import site from "@/lib/site.json";
@@ -29,6 +30,7 @@ export default function CampaignPage({ params }: Props) {
           <Loaded params={params} />
         </Suspense>
       </main>
+      <Footer />
     </>
   );
 }
@@ -45,7 +47,7 @@ function Reading() {
     <div role="status" className="px-4 pt-2 pb-8 sm:px-8">
       <p className="font-display text-display font-extrabold">Reading the wall…</p>
       <p className="mt-4 text-text-muted">Straight from the contract on Stellar testnet.</p>
-      <div className="mt-6 h-[60svh]" />
+      <div className="mt-6 h-svh" />
     </div>
   );
 }

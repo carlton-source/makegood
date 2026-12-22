@@ -30,7 +30,7 @@ The contract and the app both run on Stellar testnet. You can start a campaign, 
 - **Watch one miss:** the button on the home page opens a real campaign that ends in 90 seconds. Pledge 50, let it miss, and refund yourself 55.
 - **Contract:** [CAC7DDVF…QHJEH2](https://stellar.expert/explorer/testnet/contract/CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2) on Stellar testnet
 - **A campaign that missed, run by us as an example:** [six backers refunded in one transaction](https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6)
-- **Every transaction, and how to check it:** [docs/evidence](docs/evidence)
+- **Recorded transactions, and how to check them:** [docs/evidence](docs/evidence)
 
 ## How to run
 

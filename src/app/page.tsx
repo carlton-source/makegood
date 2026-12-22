@@ -1,9 +1,10 @@
 import { CampaignLive } from "@/components/campaign-live";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Line } from "@/components/line";
 import { Wall } from "@/components/wall";
 import { WatchOne } from "@/components/watch-one";
-import { CONTRACT_ID, FEATURED, MISSED, TOKEN, contractUrl, exampleNote, txUrl } from "@/lib/config";
+import { FEATURED, MISSED, TOKEN, exampleNote, txUrl } from "@/lib/config";
 import { show } from "@/lib/money";
 import { readCampaignCached } from "@/lib/read";
 import site from "@/lib/site.json";
@@ -61,14 +62,7 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <footer className="paper px-4 pb-10 text-small text-text-muted sm:px-8">
-        <p className="border-t border-divider pt-4 break-all">
-          Contract{" "}
-          <a href={contractUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-            {CONTRACT_ID}
-          </a>
-        </p>
-      </footer>
+      <Footer />
     </>
   );
 }

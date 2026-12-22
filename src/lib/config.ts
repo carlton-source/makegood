@@ -4,6 +4,9 @@ export const RPC_URL = "https://soroban-testnet.stellar.org";
 export const HORIZON_URL = "https://horizon-testnet.stellar.org";
 export const PASSPHRASE = "Test SDF Network ; September 2015";
 export const CONTRACT_ID = deployment.contractId;
+/** The day the contract was created on testnet. */
+export const LAID = deployment.created;
+export const REPO_URL = "https://github.com/carlton-source/makegood";
 export const TOKEN = { code: deployment.assetCode, issuer: deployment.assetIssuer, contract: deployment.asset };
 export const FEATURED = deployment.featured;
 export const MISSED = { id: deployment.missed, refundTx: deployment.refundTx };
