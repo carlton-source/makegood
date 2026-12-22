@@ -25,7 +25,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${hepta.variable} ${hanken.variable}`}>
-      <body className="sky font-sans antialiased">
+      <body className="sky min-h-dvh font-sans antialiased">
         {/* Its own stacking layer, so nothing on the page can paint over a sheet. */}
         <div className="isolate">{children}</div>
       </body>

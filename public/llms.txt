@@ -18,7 +18,7 @@ Groups paying for something they'll share (a pitch, a boiler, a road), and anyon
 
 - Source code: https://github.com/carlton-source/makegood
 - Contract on Stellar testnet: https://stellar.expert/explorer/testnet/contract/CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2
-- A campaign that missed, with all six backers refunded in one transaction: https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6
+- A campaign that missed, with all six backers refunded in one transaction (our own example, with our own test accounts as backers): https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6
 
 ## Limits
 
