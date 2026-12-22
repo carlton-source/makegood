@@ -154,7 +154,7 @@ function Outcome({ label, value, note }: { label: string; value: number | null; 
       <dt>{label}</dt>
       <dd>
         <span className="block font-display text-figure font-extrabold tabular-nums">
-          {value === null ? "–" : <NumberFlow value={value} locales="en-GB" format={{ maximumFractionDigits: 2 }} transformTiming={SPIN} spinTiming={SPIN} opacityTiming={SPIN} />}
+          {value === null ? "–" : <NumberFlow value={value} locales="en-GB" format={{ minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }} transformTiming={SPIN} spinTiming={SPIN} opacityTiming={SPIN} />}
         </span>
         <span className="block text-text-muted">{note}</span>
       </dd>
