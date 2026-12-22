@@ -44,6 +44,8 @@ pnpm install && pnpm dev
 
 Open http://localhost:3000. It talks to the live contract on testnet, so you can pledge straight away.
 
+`pnpm test` runs the app's own tests, with no network: the money sums, what counts as a confirmed transaction, and the refund screens, failures included.
+
 **The contract** needs Rust with the `wasm32v1-none` target, and the Stellar CLI.
 
 ```bash
@@ -61,7 +63,7 @@ The third command should print the `wasmHash` in [deployments/testnet.json](depl
 |---|---|
 | [contracts/campaign/src/lib.rs](contracts/campaign/src/lib.rs) | The contract. No admin and no upgrade function |
 | [contracts/campaign/src/test.rs](contracts/campaign/src/test.rs) | Its tests, including random campaigns that must always end at exactly zero |
-| [src](src) | The app. It reads everything from the contract; there is no database |
+| [src](src) | The app. It reads everything from the contract; there is no database. Tests sit beside the code they check |
 | [scripts](scripts) | The live testnet run, the evidence checker, the daily storage top-up, and the late-refund test |
 
 ## Limits
