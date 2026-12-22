@@ -1,0 +1,50 @@
+# Proves that money is still refundable after the network has archived a campaign.
+# Runs a private Stellar node with testnet's settings, except that storage lasts 120 ledgers
+# instead of 120,960, so the wait is two minutes rather than a week.
+name: late-refund
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/late-refund.mjs, .github/workflows/late-refund.yml, deployments/testnet.json]
+
+permissions:
+  contents: read
+
+env:
+  # stellar/quickstart:latest as of 2026-12-17
+  NODE_IMAGE: stellar/quickstart@sha256:f71acf58972277966ca954ae24c8cec4c028b1dd7e0ee2d588d50e099e6ae14c
+  SETTINGS: /opt/stellar-default/local/core/etc/config-settings/p30/testnet.json
+
+jobs:
+  late-refund:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Start a Stellar node whose storage lapses quickly
+        run: |
+          docker run -d --name stellar -p 8000:8000 -e PROTOCOL_VERSION=30 --entrypoint bash "$NODE_IMAGE" -c "
+            sed -i 's/\"min_persistent_ttl\": 120960/\"min_persistent_ttl\": 120/' $SETTINGS &&
+            grep -q '\"min_persistent_ttl\": 120,' $SETTINGS &&
+            exec /start --local --enable core,horizon,rpc"
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --prod
+      - name: Wait for the node
+        run: |
+          for i in $(seq 1 90); do
+            curl -s -X POST -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' localhost:8000/rpc | grep -q healthy &&
+              curl -s localhost:8000/friendbot | grep -q addr && exit 0
+            sleep 2
+          done
+          docker logs --tail 80 stellar
+          exit 1
+      - run: node scripts/late-refund.mjs late-refund.json
+      - run: cat late-refund.json
+      - if: failure()
+        run: docker logs --tail 60 stellar
