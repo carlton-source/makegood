@@ -1,0 +1,8 @@
+# The default rules, plus one they lack: a Stellar secret key (S and 55 base32 characters).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "stellar-secret-key"
+description = "Stellar secret key"
+regex = '''\bS[A-Z2-7]{55}\b'''
