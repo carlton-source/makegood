@@ -67,6 +67,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
   const tooMuch = amount !== null && left > 0 && amount > left;
   const ok = amount !== null && !tooMuch && left > 0;
   const bonus = ok ? bonusFor(amount, c) : BigInt(0);
+  const size = figureSize(ok ? show(amount + bonus) : "");
   const now = useNow(Math.floor(Date.parse(c.readAt) / 1000));
   const status = statusOf(c, now);
   const me = useMyAddress();
@@ -77,7 +78,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
     <>
       <section className="grid gap-6 overflow-x-clip px-4 pt-2 pb-8 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-12">
         <div>
-          <h1 className="font-display text-display sm:max-w-[18ch] font-extrabold tracking-[-0.025em] text-balance">{intro?.headline ?? c.title}</h1>
+          <h1 className="painted font-display text-display sm:max-w-[18ch] font-extrabold tracking-[-0.025em] text-balance">{intro?.headline ?? c.title}</h1>
           {intro ? (
             <p className="mt-4 hidden max-w-[56ch] text-body text-pretty lg:block">{intro.lede}</p>
           ) : (
@@ -91,7 +92,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
             </div>
           )}
         </div>
-        <div className="w-full max-w-md lg:justify-self-end">
+        <div className="plate w-full max-w-md p-3 sm:p-5 lg:justify-self-end">
           {intro && <h2 className="font-semibold">{c.title}</h2>}
           <p className="text-body text-text-muted tabular-nums">
             {show(c.pledged)} of {show(c.target)} {TOKEN.code} ·{" "}
@@ -102,16 +103,18 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
               onSubmit={(e) => e.preventDefault()}
               noValidate
             >
-              <dl className="mt-3 grid grid-cols-2 gap-4 border-t-2 border-text pt-2">
-                <Outcome label="Target met: you pay" value={ok ? toNumber(amount) : null} note="and it gets built" />
+              <dl className="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
+                <Outcome size={size} label="Target met: you pay" value={ok ? toNumber(amount) : null} note="and it gets built" />
                 <Outcome
+                  size={size}
                   label="Missed: you get back"
+                  bonus={bonus > 0}
                   value={ok ? toNumber(amount + bonus) : null}
                   note={bonus > 0 ? `including ${show(bonus)} bonus` : "in full, no bonus"}
                 />
               </dl>
-              <div className="mt-3 flex gap-2">
-                <label className="relative w-32 shrink-0">
+              <div className="mt-5 flex gap-3">
+                <label className="relative w-30 shrink-0">
                   <span className="sr-only">Amount to pledge in {TOKEN.code}</span>
                   <input
                     value={text}
@@ -123,7 +126,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
                     autoComplete="off"
                     aria-invalid={!ok}
                     aria-describedby={noteId}
-                    className="h-13 w-full rounded-sm border-2 border-border bg-white pr-13 pl-3 text-lg font-semibold tabular-nums"
+                    className="well h-13 w-full rounded-md border-2 border-border bg-white pr-13 pl-3 text-lg font-semibold tabular-nums"
                   />
                   <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-small text-text-muted">{TOKEN.code}</span>
                 </label>
@@ -148,7 +151,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
                   : tooMuch
                     ? `Only ${show(left)} ${TOKEN.code} is still needed.`
                     : earlyLeft > 0
-                      ? `The next ${show(earlyLeft)} ${TOKEN.code} still earns the ${c.bonusBps / 100}% bonus.`
+                      ? `The next ${show(earlyLeft)} ${TOKEN.code} earns the ${c.bonusBps / 100}% bonus.`
                       : "The bonus places are gone. A miss still refunds you in full."}
               </p>
             </form>
@@ -161,15 +164,15 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
       <div data-signature ref={wall} className="scroll-mb-4">
         <Wall campaign={c} you={ok && status === "open" && newest === null ? toNumber(amount) : 0} newest={newest} />
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 bg-turf px-4 py-3 text-small text-white sm:px-8">
-        <Key className="bg-bonus">first {show(c.early)}: refund plus {c.bonusBps / 100}%</Key>
-        <Key className="bg-brick">after that: refund in full</Key>
+      <div className="turf z-10 flex flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-4 pb-3 text-small text-white sm:px-8">
+        <Key>first {show(c.early)}: refund plus {c.bonusBps / 100}%</Key>
+        <Key plain>after that: refund in full</Key>
         <span className="tabular-nums sm:ml-auto">
           {stale ? "Couldn’t refresh. Showing the last read: " : "Read from "}Stellar testnet, ledger {c.ledger.toLocaleString("en-GB")}, {time.format(Date.parse(c.readAt))} UTC. Test money.
         </span>
       </div>
 
-      <section className="bg-surface-raised px-4 py-(--gap) sm:px-8">
+      <section className="paper px-4 py-(--gap) sm:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
           <div>
             <h2 className="font-display text-h2 font-extrabold tracking-tight">{status === "open" ? "The line so far" : "The line"}</h2>
@@ -185,24 +188,27 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
   );
 }
 
-function Outcome({ label, value, note }: { label: string; value: number | null; note: string }) {
+/** Both figures share one size, set by the longer, so they can be compared at a glance. */
+const figureSize = (longest: string) => (longest.length <= 4 ? "text-figure" : longest.length <= 6 ? "text-figure-md" : "text-figure-sm");
+
+function Outcome({ label, value, note, size, bonus = false }: { label: string; value: number | null; note: string; size: string; bonus?: boolean }) {
   return (
-    <div>
-      <dt>{label}</dt>
+    <div className="tile px-2.5 pt-2 pb-2.5 sm:px-3" data-bonus={bonus || undefined}>
+      <dt className="text-small font-medium">{label}</dt>
       <dd>
-        <span className="block font-display text-figure font-extrabold tabular-nums">
+        <span className={`${bonus ? "carved" : ""} ${size} flex h-14 items-center font-display font-extrabold tabular-nums lg:h-16`}>
           {value === null ? "–" : <NumberFlow value={value} locales="en-GB" format={{ minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }} transformTiming={SPIN} spinTiming={SPIN} opacityTiming={SPIN} />}
         </span>
-        <span className="block text-text-muted">{note}</span>
+        <span className={`block text-small ${bonus ? "text-text" : "text-text-muted"}`}>{note}</span>
       </dd>
     </div>
   );
 }
 
-function Key({ className, children }: { className: string; children: React.ReactNode }) {
+function Key({ plain = false, children }: { plain?: boolean; children: React.ReactNode }) {
   return (
     <span className="flex items-center gap-2 tabular-nums">
-      <i className={`h-3 w-6 rounded-[2px] ${className}`} />
+      <i className="chip h-3.5 w-7" data-plain={plain || undefined} />
       <span>{children}</span>
     </span>
   );

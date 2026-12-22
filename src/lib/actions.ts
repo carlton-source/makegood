@@ -3,16 +3,21 @@
 // only reported as done once the network has confirmed it.
 import { StrKey, contract } from "@stellar/stellar-sdk";
 import type { Campaign } from "./campaign";
-import { PASSPHRASE, TOKEN } from "./config";
+import { TOKEN } from "./config";
 import { makegood } from "./contract";
-import { ActionError, type Role, type Step, account, holdUsdc, usdcBalance } from "./test-account";
+import { currentWallet } from "./my-address";
+import { ActionError } from "./errors";
+import { type Role, type Step, holdUsdc, makeSureItExists, testKey, usdcBalance } from "./test-account";
+import { type Signer, testSigner, visitor } from "./wallet";
 
 const REFUNDS_PER_TX = 20;
 
+const signerFor = async (role: Role) => (role === "helper" ? testSigner(await testKey("helper")) : visitor());
+
 async function clientFor(role: Role) {
-  const key = await account(role);
-  const client = makegood({ publicKey: key.publicKey(), ...contract.basicNodeSigner(key, PASSPHRASE) });
-  return { key, client };
+  const signer = await signerFor(role);
+  const client = makegood({ publicKey: signer.address, signTransaction: async (xdr) => ({ signedTxXdr: await signer.sign(xdr), signerAddress: signer.address }) });
+  return { signer, client };
 }
 
 type Built<T> = contract.AssembledTransaction<contract.Result<T>>;
@@ -42,6 +47,8 @@ export type Done = { hash: string; ledger: number };
  * outcome isn't known is never resent.
  */
 async function send<T>(build: () => Promise<Built<T>>) {
+  // Only the test account signs by itself. A wallet asking twice for one click looks like a trick.
+  const attempts = currentWallet() === "test" ? ATTEMPTS : 1;
   for (let tries = 1; ; tries++) {
     const tx = await build();
     try {
@@ -51,11 +58,12 @@ async function send<T>(build: () => Promise<Built<T>>) {
         return { value: sent.result.unwrap(), done: { hash, ledger } };
       }
     } catch (e) {
+      if (e instanceof ActionError) throw e;
       const turnedAway = e instanceof contract.SentTransaction.Errors.SendFailed && !e.message.includes('"DUPLICATE"');
       if (!turnedAway) throw e;
       console.warn(e.message);
     }
-    if (tries === ATTEMPTS) throw new ActionError("Others kept getting in at the same moment. Nothing was moved. Try again.", "refused");
+    if (tries >= attempts) throw new ActionError("Someone else got in at the same moment, so this didn’t go through. At most it cost the network fee. Try again.", "refused");
     await pause(500 + Math.random() * 2000);
   }
 }
@@ -78,19 +86,39 @@ const maxFee = <T,>(tx: Built<T>) => BigInt(tx.built!.fee);
 export type PledgeInput = { id: number; name: string; amount: bigint; minBonus: bigint };
 
 async function buildPledge(p: PledgeInput) {
-  const { key, client } = await clientFor("visitor");
-  return checked(await client.pledge({ id: p.id, backer: key.publicKey(), name: p.name, amount: p.amount, min_bonus: p.minBonus }));
+  const { signer, client } = await clientFor("visitor");
+  return checked(await client.pledge({ id: p.id, backer: signer.address, name: p.name, amount: p.amount, min_bonus: p.minBonus }));
 }
+
+/**
+ * What stands between the visitor and signing. `short`: their own wallet needs test USDC, which
+ * takes its own approval, so they're asked first. The test account just gets it.
+ */
+export type Review = { short: bigint } | { maxFee: bigint };
+
+async function prepareMoney(amount: bigint, onStep: (s: Step) => void): Promise<{ signer: Signer; short: bigint }> {
+  onStep("account");
+  const signer = await visitor();
+  if (signer.wallet === "test") {
+    onStep("money");
+    await holdUsdc(signer, amount);
+    return { signer, short: BigInt(0) };
+  }
+  await makeSureItExists(signer.address);
+  const held = (await usdcBalance(signer.address)) ?? BigInt(0);
+  return { signer, short: held >= amount ? BigInt(0) : amount - held };
+}
+
+/** Swaps some of the wallet's test XLM for the USDC it's short of. One approval. */
+export const getUsdc = (amount: bigint) => guarded(async () => holdUsdc(await visitor(), amount));
 
 /** Gets the account ready and returns the most the network can charge, in XLM units. */
 export const reviewPledge = (p: PledgeInput, onStep: (s: Step) => void) =>
-  guarded(async () => {
-    onStep("account");
-    const key = await account("visitor");
-    onStep("money");
-    await holdUsdc(key, p.amount);
+  guarded(async (): Promise<Review> => {
+    const { short } = await prepareMoney(p.amount, onStep);
+    if (short > 0) return { short };
     onStep("fee");
-    return maxFee(await buildPledge(p));
+    return { maxFee: maxFee(await buildPledge(p)) };
   });
 
 /** Returns the pledge's place in line. */
@@ -107,11 +135,11 @@ export type NewCampaign = {
 };
 
 async function buildCreate(role: Role, n: NewCampaign) {
-  const { key, client } = await clientFor(role);
+  const { signer, client } = await clientFor(role);
   return checked(
     await client.create({
-      organiser: key.publicKey(),
-      payee: n.payee ?? key.publicKey(),
+      organiser: signer.address,
+      payee: n.payee ?? signer.address,
       token: TOKEN.contract,
       title: n.title,
       target: n.target,
@@ -123,17 +151,15 @@ async function buildCreate(role: Role, n: NewCampaign) {
 }
 
 export const reviewCreate = (n: NewCampaign, onStep: (s: Step) => void) =>
-  guarded(async () => {
-    onStep("account");
-    const key = await account("visitor");
+  guarded(async (): Promise<Review> => {
     if (n.payee !== null) {
       if (!StrKey.isValidEd25519PublicKey(n.payee)) throw new ActionError("That isn't a Stellar address. It should start with G and have 56 characters.", "refused");
       if ((await usdcBalance(n.payee)) === null) throw new ActionError("That account can't receive test USDC yet, so it could never be paid. Use another address.", "refused");
     }
-    onStep("money");
-    await holdUsdc(key, n.bonus);
+    const { short } = await prepareMoney(n.bonus, onStep);
+    if (short > 0) return { short };
     onStep("fee");
-    return maxFee(await buildCreate("visitor", n));
+    return { maxFee: maxFee(await buildCreate("visitor", n)) };
   });
 
 /** Returns the new campaign's number. */
@@ -150,9 +176,10 @@ async function create(role: Role, n: NewCampaign) {
 export const openPractice = (n: NewCampaign, visitorNeeds: bigint, onStep: (s: "accounts" | "money" | "open") => void) =>
   guarded(async () => {
     onStep("accounts");
-    const [helper, visitor] = await Promise.all([account("helper"), account("visitor")]);
+    const [helper, me] = await Promise.all([signerFor("helper"), signerFor("visitor")]);
     onStep("money");
-    await Promise.all([holdUsdc(helper, n.bonus), holdUsdc(visitor, visitorNeeds)]);
+    // A visitor's own wallet is only asked for anything at the step that needs it.
+    await Promise.all([holdUsdc(helper, n.bonus), me.wallet === "test" && holdUsdc(me, visitorNeeds)]);
     onStep("open");
     return create("helper", n);
   });
@@ -169,7 +196,7 @@ async function onceOpen<T>(build: () => Promise<Built<T>>) {
   }
 }
 
-/** Refunds every backer still owed, 20 to a transaction. */
+/** Refunds every backer still owed, a few to a transaction. Albedo gets one transaction per click; the button stays for the rest. */
 export const refundEveryone = (c: Campaign) =>
   guarded(async () => {
     const { client } = await clientFor("visitor");
@@ -183,6 +210,7 @@ export const refundEveryone = (c: Campaign) =>
       const sent = await send(build);
       sends.push(sent.done);
       paid += sent.value;
+      if (currentWallet() === "albedo") break;
     }
     return { paid, sends };
   });

@@ -7,9 +7,11 @@ import type { NewCampaign } from "@/lib/actions";
 import type { Campaign } from "@/lib/campaign";
 import { MAX_TITLE_BYTES, TOKEN, byteLength } from "@/lib/config";
 import { lockedBonus, parseAmount, show } from "@/lib/money";
+import { holdWalletWindow, useWallet } from "@/lib/my-address";
 import type { Step } from "@/lib/test-account";
-import { ByteCount, Fee, PRIMARY, Row, SECONDARY, Sheet, stepText } from "./sheet";
+import { ByteCount, Fee, PRIMARY, Row, SECONDARY, Sheet, Short, readyText, sendingText, stepText } from "./sheet";
 import { Wall } from "./wall";
+import { SignsWith, WalletPicker } from "./wallet-picker";
 
 const LENGTHS = [
   { seconds: 10 * 60, label: "10 minutes" },
@@ -18,10 +20,10 @@ const LENGTHS = [
   { seconds: 30 * 86_400, label: "30 days" },
   { seconds: 90 * 86_400 - 600, label: "90 days, the longest allowed" },
 ];
-const FIELD = "mt-1.5 h-12 w-full rounded-sm border-2 border-border bg-white px-3 aria-invalid:border-danger";
+const FIELD = "well mt-1.5 h-12 w-full rounded-md border-2 border-border bg-white px-3 aria-invalid:border-danger";
 const ZERO = BigInt(0);
 
-type Phase = { at: "preparing"; step: Step } | { at: "ready"; maxFee: bigint } | { at: "sending"; maxFee: bigint } | { at: "failed"; message: string };
+type Phase = { at: "preparing"; step: Step } | { at: "short"; need: bigint } | { at: "swapping"; need: bigint } | { at: "ready"; maxFee: bigint } | { at: "sending"; maxFee: bigint } | { at: "failed"; message: string };
 
 export function StartForm() {
   const router = useRouter();
@@ -35,6 +37,8 @@ export function StartForm() {
   const [tried, setTried] = useState(false);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>({ at: "preparing", step: "account" });
+  const [picking, setPicking] = useState(false);
+  const wallet = useWallet();
   const run = useRef(0);
   const form = useRef<HTMLFormElement>(null);
 
@@ -62,21 +66,38 @@ export function StartForm() {
     setPhase({ at: "preparing", step: "account" });
     try {
       const { reviewCreate } = await import("@/lib/actions");
-      const maxFee = await reviewCreate(p, (step) => run.current === me && setPhase({ at: "preparing", step }));
-      if (run.current === me) setPhase({ at: "ready", maxFee });
+      const found = await reviewCreate(p, (step) => run.current === me && setPhase({ at: "preparing", step }));
+      if (run.current === me) setPhase("short" in found ? { at: "short", need: found.short } : { at: "ready", maxFee: found.maxFee });
     } catch (e) {
       if (run.current === me) setPhase({ at: "failed", message: (e as Error).message });
     }
   }
 
+  async function swap(p: NewCampaign, need: bigint) {
+    let close = () => {};
+    setPhase({ at: "swapping", need });
+    try {
+      close = holdWalletWindow();
+      const { getUsdc } = await import("@/lib/actions");
+      await getUsdc(p.bonus);
+      await review(p);
+    } catch (e) {
+      close();
+      setPhase({ at: "failed", message: (e as Error).message });
+    }
+  }
+
   async function send() {
     if (phase.at !== "ready" || !plan) return;
+    let close = () => {};
     setPhase({ at: "sending", maxFee: phase.maxFee });
     try {
+      close = holdWalletWindow();
       const { createCampaign } = await import("@/lib/actions");
       const id = await createCampaign(plan);
       router.push(`/c/${id}`);
     } catch (e) {
+      close();
       setPhase({ at: "failed", message: (e as Error).message });
     }
   }
@@ -86,7 +107,7 @@ export function StartForm() {
       ? { id: 0, title, organiser: "", payee: "", target: targetUnits, early: earlyUnits, bonusBps: bps, pledged: ZERO, deadline: 0, settled: false, pledges: [], ledger: 0, readAt: "" }
       : null;
   const at = (key: keyof typeof errors) => (tried ? errors[key] : null);
-  const sending = phase.at === "sending";
+  const sending = phase.at === "sending" || phase.at === "swapping";
   const fee = "maxFee" in phase ? phase.maxFee : null;
 
   return (
@@ -107,13 +128,13 @@ export function StartForm() {
         className="grid gap-8 px-4 pt-2 pb-8 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
       >
         <div>
-          <h1 className="max-w-[14ch] font-display text-display font-extrabold tracking-[-0.025em] text-balance">Put your money down first.</h1>
+          <h1 className="painted max-w-[14ch] font-display text-display font-extrabold tracking-[-0.025em] text-balance">Put your money down first.</h1>
           <p className="mt-4 max-w-[52ch] text-pretty">
             You lock a bonus before anyone pledges. Reach the target and you get it back. Miss it, and it goes to the people who paid first. That’s what makes going first worth it.
           </p>
         </div>
 
-        <div className="grid w-full max-w-xl gap-5 lg:justify-self-end">
+        <div className="plate grid w-full max-w-xl gap-5 p-4 sm:p-6 lg:justify-self-end">
           <Field label="What’s it for?" error={at("title")} hint="Public and permanent. It can’t be edited or removed later." aside={<ByteCount used={titleBytes} max={MAX_TITLE_BYTES} />}>
             {(a) => <input {...a} className={FIELD} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New nets for the junior pitch" autoComplete="off" />}
           </Field>
@@ -145,7 +166,7 @@ export function StartForm() {
               {(["me", "other"] as const).map((v) => (
                 <label key={v} className="inline-flex min-h-11 items-center gap-2">
                   <input type="radio" name="payee" checked={payTo === v} onChange={() => setPayTo(v)} className="size-5 accent-text" />
-                  {v === "me" ? "My test account" : "Another Stellar account"}
+                  {v === "me" ? "Me" : "Another Stellar account"}
                 </label>
               ))}
             </div>
@@ -162,17 +183,33 @@ export function StartForm() {
       </form>
 
       {preview && <Wall campaign={preview} you={0} newest={null} />}
-      <p className="bg-turf px-4 py-3 text-small text-white sm:px-8">Your wall before anyone pledges. The pale bricks are the ones that earn the bonus.</p>
+      <p className="turf z-10 px-4 pt-4 pb-3 text-small text-white sm:px-8">Your wall before anyone pledges. The pale bricks are the ones that earn the bonus.</p>
 
       <Drawer.Root
         open={open}
         onOpenChange={(next) => {
           if (sending) return;
+          setPicking(false);
           setOpen(next);
           if (!next) run.current++;
         }}
       >
         <Sheet>
+          {picking ? (
+            <div>
+              <Drawer.Title className="mb-4 font-display text-h2 font-extrabold">Sign with</Drawer.Title>
+              <WalletPicker
+                onPicked={() => {
+                  setPicking(false);
+                  if (plan) void review(plan);
+                }}
+              />
+              <button type="button" onClick={() => setPicking(false)} className={SECONDARY}>
+                Back
+              </button>
+            </div>
+          ) : (
+            <>
           <Drawer.Title className="font-display text-h2 font-extrabold text-balance break-words">{title.trim()}</Drawer.Title>
           <Drawer.Description className="mt-1 text-text-muted">Check this now. Nothing here can be changed once it’s open, by you or by us.</Drawer.Description>
           {plan && (
@@ -186,13 +223,15 @@ export function StartForm() {
               </Row>
               <Row label="If it’s met">you get {show(plan.bonus)} back</Row>
               <Row label="If it misses">early backers share up to {show(plan.bonus)}</Row>
-              <Fee max={fee} />
+              <Fee max={fee} idle={phase.at === "short" || phase.at === "swapping" || phase.at === "failed"} />
+              <SignsWith disabled={sending} onChange={() => setPicking(true)} />
             </dl>
           )}
           <div role="status" className="mt-4 min-h-10 text-small">
             {phase.at === "preparing" && stepText(phase.step)}
-            {phase.at === "ready" && "Ready. A test account in this browser signs it, so you don’t need a wallet."}
-            {sending && "Sent. Waiting for the network to confirm…"}
+            {(phase.at === "short" || phase.at === "swapping") && <Short need={phase.need} wallet={wallet} working={phase.at === "swapping"} />}
+            {phase.at === "ready" && readyText(wallet)}
+            {phase.at === "sending" && sendingText(wallet)}
             {phase.at === "failed" && <span className="font-semibold text-danger">{phase.message}</span>}
           </div>
           <div className="mt-2 flex gap-2">
@@ -200,15 +239,21 @@ export function StartForm() {
               <button type="button" onClick={() => plan && void review(plan)} className={`flex-1 ${PRIMARY}`}>
                 Try again
               </button>
+            ) : phase.at === "short" || phase.at === "swapping" ? (
+              <button type="button" onClick={() => plan && void swap(plan, phase.need)} disabled={phase.at === "swapping"} className={`flex-1 ${PRIMARY}`}>
+                {phase.at === "swapping" ? "Waiting…" : `Get ${show(phase.need)} test ${TOKEN.code}`}
+              </button>
             ) : (
               <button type="button" onClick={send} disabled={phase.at !== "ready"} className={`flex-1 ${PRIMARY}`}>
-                {sending ? "Confirming…" : `Lock ${bonus === null ? "" : show(bonus)} and open`}
+                {phase.at === "sending" ? "Confirming…" : `Lock ${bonus === null ? "" : show(bonus)} and open`}
               </button>
             )}
             <Drawer.Close disabled={sending} className={SECONDARY}>
               Back
             </Drawer.Close>
           </div>
+            </>
+          )}
         </Sheet>
       </Drawer.Root>
     </>

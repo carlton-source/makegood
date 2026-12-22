@@ -11,6 +11,10 @@
   --text-display--line-height: 1.08;
   --text-figure: clamp(2.5rem, 2.1rem + 1.4vw, 3.5rem);
   --text-figure--line-height: 1.05;
+  --text-figure-md: clamp(1.875rem, 1.65rem + 0.9vw, 2.5rem);
+  --text-figure-md--line-height: 1.05;
+  --text-figure-sm: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --text-figure-sm--line-height: 1.1;
   --text-h1: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
   --text-h1--line-height: 1.12;
   --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
@@ -42,13 +46,19 @@
   --color-brick-deep: #d9714c;
   --color-turf: #245a39;
   --color-danger: #a3211a;
+  --color-mortar: #d3cbb8;
+  --color-shade: #7fb0d8; /* the headline's painted shadow */
 
+  /* Gravity: speeds up all the way down, then stops dead on the mortar. */
+  --ease-fall: cubic-bezier(0.55, 0, 0.9, 0.45);
   /* Firm and critically damped (stiffness 400, damping 40): no overshoot near money. */
   --ease-firm: linear(0, 0.0902, 0.2642, 0.4422, 0.594, 0.7127, 0.8009, 0.8641, 0.9084, 0.9389, 0.9596, 0.9735, 0.9826, 1);
 }
 
 @layer base {
   :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    --blades: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath fill='%231f5033' d='M0 14V9L2 4L4 10L4.5 5L7 8L8 5L11 8L11.5 4L14 9L15.5 1L17 10L18 5L21 8L21.5 5L24 10L25 2L28 8L30.5 3L33 9L33.5 5L36 9L38.5 1L41 10L43.5 3L46 8L47.5 5L51 8L53.5 4L56 10L60.5 3L61 9L65.5 3L66 9L67.5 6L69 8L71.5 5L72 9L76 3L76 10L76.5 5L79 9L81.5 2L82 9L83 6L86 8L89.5 3L91 10L95 5L95 9L95.5 3L98 9L99.5 1L103 10L106.5 6L108 10L112.5 3L113 10L116 1L117 9L118.5 5L120 8V14Z'/%3E%3C/svg%3E");
     --gap: clamp(2.5rem, 1.75rem + 3vw, 5rem);
   }
 
@@ -87,58 +97,268 @@
   }
 }
 
+/*
+ * Material. One sun, high on the left, lights everything:
+ * raised things catch it on top and drop their shadow down and right, pressed things lose
+ * their edge, and holes are dark at the top. Depth always means one of those three.
+ */
 @layer components {
+  .sky {
+    background:
+      radial-gradient(60rem 34rem at 8% -12rem, rgb(255 255 255 / 0.8), transparent 70%),
+      linear-gradient(#9ac8ee, #c3e0f4 38rem, #d8ecf6 60rem) var(--color-surface);
+  }
+  /* A sign painter's block shade, falling the same way as every other shadow. */
+  .painted {
+    text-shadow:
+      1px 1px 0 var(--color-shade), 2px 2px 0 var(--color-shade), 3px 3px 0 var(--color-shade);
+  }
+
+  /* ── The wall ─────────────────────────────────────────────── */
   .wall {
-    --row: 2rem;
+    --row: 1.9375rem;
+    --d: 7px; /* how thick the wall looks */
+    overflow-x: clip;
+  }
+  .course {
+    position: relative;
+    height: var(--row);
   }
   .brick {
+    --lit: #fff;
+    --side: #000;
     position: absolute;
     inset-block: 1px;
     border-radius: 2px;
   }
+  .brick:not([data-kind="gap"], [data-gone]) {
+    background-image: var(--grain), radial-gradient(90% 130% at 12% -20%, rgb(255 255 255 / var(--shine)), transparent 62%), linear-gradient(var(--hi), var(--lo));
+    background-size: 180px 180px, auto, auto;
+    box-shadow:
+      0 0 0 1px var(--color-mortar),
+      inset 1px 1.5px 0 rgb(255 255 255 / calc(var(--shine) + 0.12)),
+      inset -1px -2px 0 rgb(70 25 0 / 0.26),
+      inset 0 -7px 9px -4px rgb(90 35 0 / 0.22);
+  }
+  /* The top and the end of each brick. The course above, or the next brick, covers them. */
+  .brick:not([data-kind="gap"], [data-gone])::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: calc(-1 * var(--d));
+    height: var(--d);
+    background: linear-gradient(100deg, var(--lit), var(--hi));
+    clip-path: polygon(0 100%, var(--d) 0, 100% 0, calc(100% - var(--d)) 100%);
+  }
+  .brick:not([data-kind="gap"], [data-gone])::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: calc(-1 * var(--d));
+    bottom: 0;
+    width: var(--d);
+    background: linear-gradient(90deg, var(--side), color-mix(in oklab, var(--side), #000 14%));
+    clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%);
+  }
   .brick[data-kind="bonus"] {
-    background: var(--color-bonus);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), inset 0 -2px 0 rgb(120 70 0 / 0.16);
+    --shine: 0.62;
+    --hi: #ffd557;
+    --lo: #fbbd22;
+    --lit: #ffeaa3;
+    --side: #b87a08;
   }
   .brick[data-kind="bonus"][data-tone="1"] {
-    background: var(--color-bonus-deep);
+    --hi: #ffc53a;
+    --lo: #f5a90f;
   }
   .brick[data-kind="plain"] {
-    background: var(--color-brick);
-    box-shadow: inset 0 -2px 0 rgb(60 10 0 / 0.18);
+    --shine: 0.16;
+    --hi: #e68a67;
+    --lo: #d96f49;
+    --lit: #f2b196;
+    --side: #8d3c1f;
   }
   .brick[data-kind="plain"][data-tone="1"] {
-    background: var(--color-brick-deep);
+    --hi: #de7d59;
+    --lo: #cd633d;
   }
+  /* The footing the first course stands on. The grass grows over this, not over names. */
+  .wall::after {
+    content: "";
+    display: block;
+    height: 9px;
+    background: linear-gradient(#bfb59e, #a89d84);
+  }
+  .wall-plan {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  /* Yours, before you sign: held just above its place, not laid yet. */
   .brick[data-kind="you"] {
-    background: #fff;
-    box-shadow: inset 0 0 0 2px var(--color-text);
+    --shine: 0.9;
+    --hi: #ffffff;
+    --lo: #e6edf4;
+    --lit: #ffffff;
+    --side: #8fa2b8;
+  }
+  .held {
+    position: absolute;
+    inset: 0;
+    transform: translate(3px, calc(var(--d) * -1.15));
+    filter: drop-shadow(5px 11px 5px rgb(28 26 59 / 0.38));
   }
   .brick[data-kind="gap"] {
-    border: 1px dashed rgb(28 26 59 / 0.32);
-    background: rgb(255 255 255 / 0.16);
+    border: 1.5px dashed rgb(28 26 59 / 0.26);
+    background: rgb(255 255 255 / 0.2);
   }
   .brick[data-kind="gap"][data-early] {
-    background: rgb(255 247 219 / 0.72);
+    background: rgb(255 240 184 / 0.62);
   }
+  /* A brick that was taken back out: the hole it left in the mortar. */
   .brick[data-gone] {
-    background: rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 0 0 2px var(--color-brick-deep);
+    background: linear-gradient(#d9cfae, #f1e7c6);
+    box-shadow:
+      0 0 0 1px var(--color-mortar),
+      inset 4px 7px 8px rgb(60 35 0 / 0.46), inset 0 0 0 1px rgb(60 35 0 / 0.12),
+      inset -1px -1px 0 rgb(255 255 255 / 0.7);
   }
-  .brick[data-gone][data-kind="bonus"] {
-    background: rgb(255 247 219 / 0.6);
-    box-shadow: inset 0 0 0 2px var(--color-bonus-deep);
+  .brick[data-gone][data-kind="plain"] {
+    background: linear-gradient(#d8bcae, #ecd8cc);
   }
   .brick[data-new] {
-    animation: lay 220ms var(--ease-firm) both;
-    animation-delay: calc(var(--i) * 28ms);
+    animation: lay 340ms var(--ease-fall) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  /* Lettering pressed into the glaze. */
+  .carved {
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 0 -0.5px 0 rgb(28 26 59 / 0.4);
+  }
+  /* A mason's line: the string the wall is built up to. */
+  .string {
+    height: 4px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(118deg, var(--color-text) 0 5px, #5c598f 5px 8px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.55), 2px 6px 4px rgb(28 26 59 / 0.28);
+  }
+  .tag {
+    background: linear-gradient(#34315f, var(--color-text));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 3px 0 5px rgb(28 26 59 / 0.22);
   }
 
-  .press {
-    transition: transform 160ms var(--ease-firm), background-color 160ms;
+  .turf {
+    position: relative;
+    background:
+      linear-gradient(#1f5033, transparent 1.1rem),
+      repeating-linear-gradient(97deg, transparent 0 4.5rem, rgb(255 255 255 / 0.05) 4.5rem 9rem),
+      var(--color-turf);
   }
-  .press:active:not(:disabled) {
-    transform: scale(0.98);
+  .turf::before {
+    content: "";
+    position: absolute;
+    inset: -13px 0 auto;
+    height: 14px;
+    background: var(--blades) 0 0 / 120px 14px repeat-x;
+  }
+
+  /* ── Things you touch ─────────────────────────────────────── */
+  /* A thick enamel sign. Whatever decides money sits on one. */
+  .plate {
+    border-radius: 0.625rem;
+    background: linear-gradient(168deg, #ffffff, #edf4f6 62%, #e2ecf1);
+    box-shadow:
+      inset 0 1.5px 0 #fff,
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 1px 0 #c9d8e2,
+      1px 3px 0 #b3c7d5,
+      2px 6px 0 #9db5c6,
+      5px 10px 6px rgb(28 26 59 / 0.18),
+      14px 26px 34px rgb(28 50 90 / 0.24);
+  }
+  /* A pocket pressed into it. */
+  .well {
+    box-shadow: inset 2px 4px 6px rgb(28 26 59 / 0.2), inset 0 0 0 1px rgb(28 26 59 / 0.05), 0 1px 0 #fff;
+  }
+  /* A tile set on it. Yellow still only ever means the bonus. */
+  .tile {
+    border-radius: 0.375rem;
+    background: linear-gradient(#f7fafb, #e4edf2);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #c5d3dd, 0 3px 0 #b3c4d1, 3px 7px 8px rgb(28 26 59 / 0.13);
+  }
+  .tile[data-bonus] {
+    background: radial-gradient(90% 120% at 10% -20%, rgb(255 255 255 / 0.7), transparent 60%), linear-gradient(#ffd557, #fbbd22);
+    box-shadow: inset 1px 1.5px 0 rgb(255 255 255 / 0.75), 0 0 0 1px #d99a12, 0 3px 0 #b87a08, 3px 7px 9px rgb(90 50 0 / 0.26);
+  }
+  .chip {
+    border-radius: 3px;
+    background: radial-gradient(90% 120% at 10% -20%, rgb(255 255 255 / 0.7), transparent 60%), linear-gradient(#ffd557, #fbbd22);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 1.5px 0 #b87a08, 1px 3px 3px rgb(90 50 0 / 0.2);
+  }
+  .chip[data-plain] {
+    background: linear-gradient(#ec9a79, #df7d58);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1.5px 0 #8d3c1f, 1px 3px 3px rgb(90 30 0 / 0.2);
+  }
+
+  /* A key with real travel: it sits proud of its edge and goes down when pressed. */
+  .key {
+    --travel: 5px;
+    --edge: #07061c;
+    position: relative;
+    background: linear-gradient(#3b3870, #221f49 55%, var(--color-text));
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 0 rgb(0 0 0 / 0.35),
+      0 var(--travel) 0 var(--edge),
+      4px calc(var(--travel) + 6px) 9px rgb(28 26 59 / 0.34);
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.45);
+    margin-bottom: var(--travel);
+    transition: transform 130ms var(--ease-firm), box-shadow 130ms var(--ease-firm), filter 130ms;
+  }
+  .key-light {
+    --edge: #8fa7b9;
+    background: linear-gradient(#ffffff, #e3ecf2);
+    box-shadow:
+      inset 0 1.5px 0 #fff,
+      0 0 0 1.5px var(--color-text),
+      0 calc(var(--travel) + 1px) 0 1.5px var(--edge),
+      4px calc(var(--travel) + 6px) 9px rgb(28 26 59 / 0.22);
+    text-shadow: none;
+  }
+  @media (hover: hover) {
+    .key:hover:not(:disabled) {
+      filter: brightness(1.13);
+    }
+    .key-light:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+  }
+  .key:active:not(:disabled) {
+    transform: translateY(calc(var(--travel) - 1px));
+    box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.4), 0 1px 0 var(--edge), 1px 2px 3px rgb(28 26 59 / 0.3);
+    transition-duration: 40ms;
+  }
+  .key-light:active:not(:disabled) {
+    box-shadow: inset 0 3px 5px rgb(28 26 59 / 0.2), 0 0 0 1.5px var(--color-text), 0 1px 0 1.5px var(--edge);
+  }
+  /* Down and waiting. */
+  .key:disabled {
+    transform: translateY(calc(var(--travel) - 2px));
+    background: #54527c;
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3), 0 2px 0 #33315a;
+  }
+  .key-light:disabled {
+    background: #dfe8ee;
+    color: var(--color-text-muted);
+    box-shadow: inset 0 2px 4px rgb(28 26 59 / 0.12), 0 0 0 1.5px var(--color-text-muted), 0 2px 0 1.5px var(--edge);
+  }
+
+  /* Reading surfaces stay calm: paper with a little tooth, under the edge of the turf. */
+  .paper {
+    background: var(--grain) 0 0 / 180px 180px var(--color-surface-raised);
+  }
+  .turf + .paper {
+    box-shadow: inset 0 14px 16px -12px rgb(28 50 40 / 0.4);
   }
 
   .drawer-back {
@@ -168,17 +388,26 @@
 @keyframes lay {
   from {
     opacity: 0;
-    transform: translateY(-1.25rem);
+    transform: translateY(-4.5rem);
+  }
+  25% {
+    opacity: 1;
   }
 }
 
 @media (min-width: 640px) {
   .wall {
     --row: 2.75rem;
+    --d: 10px;
   }
 }
 @media (min-width: 1024px) {
   .wall {
     --row: 3.75rem;
+    --d: 14px;
+  }
+  .painted {
+    text-shadow:
+      1px 1px 0 var(--color-shade), 2px 2px 0 var(--color-shade), 3px 3px 0 var(--color-shade), 4px 4px 0 var(--color-shade), 5px 5px 0 var(--color-shade);
   }
 }

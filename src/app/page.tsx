@@ -1,6 +1,7 @@
 import { CampaignLive } from "@/components/campaign-live";
 import { Header } from "@/components/header";
 import { Line } from "@/components/line";
+import { Wall } from "@/components/wall";
 import { WatchOne } from "@/components/watch-one";
 import { CONTRACT_ID, FEATURED, MISSED, TOKEN, contractUrl, txUrl } from "@/lib/config";
 import { show } from "@/lib/money";
@@ -18,7 +19,11 @@ export default async function Home() {
       <main>
         <CampaignLive initial={live} intro={{ headline: site.thesis, lede: site.lede }} suggested="120" />
 
-        <section className="border-t border-divider bg-surface-raised px-4 py-(--gap) sm:px-8">
+        <div className="sky pt-10">
+          <Wall campaign={missed} you={0} newest={null} />
+        </div>
+        <p className="turf z-10 px-4 pt-4 pb-3 text-small text-white sm:px-8">“{missed.title}”, after the refund. Every hole is money that went back to the person who put it in.</p>
+        <section className="paper px-4 py-(--gap) sm:px-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
             <div>
               <h2 className="font-display text-h2 font-extrabold tracking-tight text-balance">This one missed. Look what came back.</h2>
@@ -35,7 +40,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="border-t border-divider bg-surface-raised px-4 py-(--gap) sm:px-8">
+        <section className="border-t border-divider paper px-4 py-(--gap) sm:px-8">
           <div>
             <h2 className="font-display text-h2 font-extrabold tracking-tight">What to know before you pledge</h2>
             <dl className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
@@ -55,7 +60,7 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <footer className="bg-surface-raised px-4 pb-10 text-small text-text-muted sm:px-8">
+      <footer className="paper px-4 pb-10 text-small text-text-muted sm:px-8">
         <p className="border-t border-divider pt-4 break-all">
           Contract{" "}
           <a href={contractUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">

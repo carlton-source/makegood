@@ -8,6 +8,7 @@ Everything here happened on Stellar testnet and can be read back from the networ
 | [2-usdc-campaigns.json](2-usdc-campaigns.json) | The campaigns shown in the app, in Circle's testnet USDC. |
 | [3-pledges-through-the-app.json](3-pledges-through-the-app.json) | Two pledges made through the app's own screens, each from a new browser. |
 | [4-every-screen.json](4-every-screen.json) | The rest of the app's screens: a 90-second campaign that missed and returned 55 for 50, a new campaign, three people pledging at the same moment, and a payout. |
+| [5-real-wallets.json](5-real-wallets.json) | Varial (formerly Freighter) and Albedo each signing every step: get test USDC, pledge, get 55 back for 50 after a miss, start a campaign, fill it, and pay out. |
 
 Check any file yourself. It reads every transaction back from Stellar:
 

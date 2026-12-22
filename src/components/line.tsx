@@ -14,7 +14,7 @@ export function Line({ campaign: c, settled = false, me = null }: { campaign: Ca
     <table className="w-full border-collapse text-left tabular-nums">
       <thead className="text-small text-text-muted">
         <tr className="border-b-2 border-text">
-          <th scope="col" className="w-12 py-2 font-medium">Place</th>
+          <th scope="col" className="w-14 py-2 font-medium">Place</th>
           <th scope="col" className="w-2/5 py-2 font-medium sm:w-auto">Name</th>
           <th scope="col" className="py-2 text-right font-medium">Put in</th>
           {!met && <th scope="col" className="py-2 text-right font-medium">{settled ? "Got back" : "Back if it misses"}</th>}
@@ -23,13 +23,13 @@ export function Line({ campaign: c, settled = false, me = null }: { campaign: Ca
       <tbody>
         {c.pledges.map((p) => (
           <tr key={p.n} className="border-b border-divider">
-            <td className="py-3 text-text-muted">#{p.n}</td>
+            <td className="py-3"><span className="chip carved inline-block min-w-9 px-1.5 text-center font-display text-small font-extrabold" data-plain={p.bonus > 0 ? undefined : true}>#{p.n}</span></td>
             <td className="max-w-0 truncate py-3 pr-3 font-medium">{p.backer === me && <span className="mr-2 rounded-sm bg-text px-1.5 text-small text-white">You</span>}{p.name || "No name"}</td>
             <td className="py-3 text-right">{show(p.amount)}</td>
             {!met && <td className="py-3 text-right font-semibold">
               {show(p.amount + p.bonus)}
               {p.bonus > 0 ? (
-                <span className="ml-2 inline-block min-w-14 rounded-sm bg-bonus px-1.5 text-center text-small">+{show(p.bonus)}</span>
+                <span className="chip ml-2 inline-block min-w-14 px-1.5 text-center text-small">+{show(p.bonus)}</span>
               ) : (
                 <span className="ml-2 inline-block min-w-14 text-center text-small font-normal text-text-muted">in full</span>
               )}

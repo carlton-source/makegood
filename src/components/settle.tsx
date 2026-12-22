@@ -5,12 +5,14 @@ import type { Done } from "@/lib/actions";
 import type { Campaign, Status } from "@/lib/campaign";
 import { TOKEN, txUrl } from "@/lib/config";
 import { bonusEarned, lockedBonus, show } from "@/lib/money";
+import { WALLETS, holdWalletWindow, useWallet } from "@/lib/my-address";
 import { PRIMARY } from "./sheet";
 
 type Working = "refund" | "bonus" | "pay" | null;
 
 /** What happens once a campaign is over. Anyone can press these; the money only goes where it's owed. */
 export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaign; status: Status; me: string | null; refresh: (since?: number) => Promise<unknown> }) {
+  const wallet = useWallet();
   const [working, setWorking] = useState<Working>(null);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<{ label: string; hash: string }[]>([]);
@@ -19,11 +21,13 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
     setWorking(kind);
     setError(null);
     let since = 0;
+    let close = () => {};
     const record = (label: string, done: Done) => {
       since = Math.max(since, done.ledger);
       setSent((s) => [...s, { label, hash: done.hash }]);
     };
     try {
+      close = holdWalletWindow();
       const actions = await import("@/lib/actions");
       if (kind === "refund") {
         const { paid, sends } = await actions.refundEveryone(c);
@@ -35,6 +39,7 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
         record("the payout", await actions.payOut(c.id));
       }
     } catch (e) {
+      close();
       setError((e as Error).message);
     }
     await refresh(since);
@@ -50,7 +55,7 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
   const iAmPaid = mine.length > 0 && mine.every((p) => p.refunded);
 
   return (
-    <div className="mt-3 border-t-2 border-text pt-3">
+    <div className="mt-3 border-t-2 border-divider pt-3">
       {status === "met" ? (
         c.settled ? (
           <p className="font-semibold">Target met. {show(c.target)} {TOKEN.code} went to the payee, and the bonus went back to the organiser.</p>
@@ -103,6 +108,7 @@ export function Settle({ campaign: c, status, me, refresh }: { campaign: Campaig
         </>
       )}
       <div role="status" className="mt-2">
+        {working !== null && wallet !== "test" && <p>Approve it in {WALLETS[wallet]}…</p>}
         {error && <p className="font-semibold text-danger">{error}</p>}
         {sent.map((s) => (
           <a key={s.hash} href={txUrl(s.hash)} target="_blank" rel="noreferrer" className="mr-4 inline-flex min-h-11 items-center underline underline-offset-4">
@@ -119,7 +125,7 @@ function Figure({ label, value, mark = false }: { label: string; value: string; 
     <div>
       <dt>{label}</dt>
       <dd className="font-display text-figure font-extrabold tabular-nums">
-        <span className={mark ? "-ml-1.5 inline-block rounded-sm bg-bonus px-1.5" : ""}>{value}</span>
+        <span data-bonus={mark || undefined} className={mark ? "tile carved -ml-1 inline-block px-3 py-1" : ""}>{value}</span>
       </dd>
     </div>
   );

@@ -23,7 +23,7 @@ export type MakegoodClient = contract.Client & {
 
 // The interface ships with the app (exported from the deployed contract), so a page view
 // doesn't have to download the contract's code first.
-export function makegood(signer?: { publicKey: string } & ReturnType<typeof contract.basicNodeSigner>) {
+export function makegood(signer?: Pick<contract.ClientOptions, "publicKey" | "signTransaction">) {
   return new contract.Client(new contract.Spec(spec), {
     contractId: CONTRACT_ID,
     rpcUrl: RPC_URL,

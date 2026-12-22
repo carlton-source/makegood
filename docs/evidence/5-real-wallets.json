@@ -1,0 +1,54 @@
+{
+  "network": "Stellar testnet",
+  "note": "Every step signed by two real wallets, Varial (formerly Freighter, the browser extension) and Albedo (a web wallet), driven through the app's own screens with new wallets holding only free test money. The app never sees a wallet's key",
+  "transactions": [
+    {
+      "label": "Varial: swap free test XLM for 50 test USDC",
+      "hash": "0939d16b4d1117c633b9fb2303b083cfe121455444a5c7a7a29645587924ac62"
+    },
+    {
+      "label": "Varial: pledge 50 USDC to a 90-second campaign",
+      "hash": "5e9496b5c1c58c4e4ca4ce635dac2963bf69aa9feb800a48355a3ffb24c53cdf"
+    },
+    {
+      "label": "Varial: refund it after the miss, 55 back",
+      "hash": "3bec50f714bb9bdbf28fd98cde0dc45e0682e9dc3df03b1263b1b027c868c2eb"
+    },
+    {
+      "label": "Varial: start a campaign and lock its bonus",
+      "hash": "4422a8ad644e79d3d44793c6ad5853ff3b26520035800d32af9facee49295d2d"
+    },
+    {
+      "label": "Varial: pledge 50 USDC, which meets the target",
+      "hash": "8ddffc2f8ef7bcb922ff19a23239ba3eb41f30d38c14bb76835683d7ffe45b2b"
+    },
+    {
+      "label": "Varial: pay out",
+      "hash": "833972bc14779a56428b0b9ea1770196ea3a941a9ad339cd4fadea573fb64834"
+    },
+    {
+      "label": "Albedo: swap free test XLM for 50 test USDC",
+      "hash": "a97434e8c233d316e39957369762d8554e3cf1e2fbedb3116c2bcc3afbe84c8f"
+    },
+    {
+      "label": "Albedo: pledge 50 USDC to a 90-second campaign",
+      "hash": "ff8a612b6d3d06a9c3933a6c91583cf871b942c985dec2fdec8e75e153c37540"
+    },
+    {
+      "label": "Albedo: refund it after the miss, 55 back",
+      "hash": "ae95b22fdd794182796495856dbc3ccb9325d13ea8bcd293e05c64d4736431ba"
+    },
+    {
+      "label": "Albedo: start a campaign and lock its bonus",
+      "hash": "846f5488c9aef9bf71c8752d577b6658dad22c4fa69c0abc136df13d5569ba5f"
+    },
+    {
+      "label": "Albedo: pledge 50 USDC, which meets the target",
+      "hash": "9dcf1c6b2d6fb7e7d4e6f6f4163976bd27f1298476de9c0cf866668615559812"
+    },
+    {
+      "label": "Albedo: pay out",
+      "hash": "b066150b6dda764689eaba51e2959392c7fc334747062809e038b37e6816167d"
+    }
+  ]
+}

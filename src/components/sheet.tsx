@@ -3,16 +3,24 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { TOKEN } from "@/lib/config";
 import { show } from "@/lib/money";
+import { WALLETS, type Wallet } from "@/lib/my-address";
 import type { Step } from "@/lib/test-account";
 
-export const PRIMARY = "press h-13 rounded-sm bg-accent px-5 text-lg font-semibold text-white tabular-nums disabled:opacity-60";
-export const SECONDARY = "press h-13 rounded-sm border-2 border-border px-5 font-semibold disabled:opacity-60";
+export const PRIMARY = "key h-13 rounded-md px-5 text-lg font-semibold text-white tabular-nums";
+export const SECONDARY = "key key-light h-13 rounded-md px-5 font-semibold";
 
 const STEPS: Record<Step, string> = {
-  account: "Making you a free test account…",
+  account: "Getting your account ready…",
   money: `Getting you test ${TOKEN.code}…`,
   fee: "Working out the network fee…",
 };
+/** Said once everything is prepared and only the signature is missing. */
+export const readyText = (wallet: Wallet) =>
+  wallet === "test"
+    ? "Ready. A test account in this browser signs it, so you don’t need a wallet."
+    : `Ready. ${WALLETS[wallet]} will ask you to approve it.${wallet === "varial" ? " If it warns about your XLM balance first, choose “Got it”: its testnet balance can be out of date." : ""}`;
+export const sendingText = (wallet: Wallet) =>
+  wallet === "test" ? "Sent. Waiting for the network to confirm…" : `Approve it in ${WALLETS[wallet]}. Then the network takes a few seconds to confirm.`;
 export const stepText = (step: Step) => STEPS[step];
 
 /** The panel every signature happens in. Slides from the bottom, closes with a swipe or Escape. */
@@ -39,10 +47,12 @@ export function Row({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-export function Fee({ max }: { max: bigint | null }) {
+export function Fee({ max, idle = false }: { max: bigint | null; idle?: boolean }) {
   return (
     <Row label="Network fee">
-      {max === null ? (
+      {max === null && idle ? (
+        <span className="font-normal text-text-muted">not worked out yet</span>
+      ) : max === null ? (
         <span role="img" aria-label="working it out" className="inline-block h-4 w-28 animate-pulse rounded-sm bg-divider" />
       ) : (
         <>up to {show(max)} test XLM</>
@@ -56,5 +66,19 @@ export function ByteCount({ used, max }: { used: number; max: number }) {
     <span className={`text-small tabular-nums ${used <= max ? "text-text-muted" : "font-semibold text-danger"}`}>
       {used} of {max} bytes
     </span>
+  );
+}
+
+/** A visitor's own wallet pays with its own test USDC. If it's short, a swap comes first. */
+export function Short({ need, wallet, working }: { need: bigint; wallet: Wallet; working: boolean }) {
+  return working ? (
+    <>Approve the swap in {WALLETS[wallet]}…</>
+  ) : (
+    <>
+      <strong className="font-semibold">
+        This account needs {show(need)} more test {TOKEN.code}.
+      </strong>{" "}
+      You can swap some of its free test XLM for it. {WALLETS[wallet]} will ask you to approve that first.
+    </>
   );
 }

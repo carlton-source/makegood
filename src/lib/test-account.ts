@@ -4,7 +4,9 @@
 // Stellar SDK is too large for the first screen.
 import { Asset, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { HORIZON_URL, PASSPHRASE, RPC_URL, TOKEN } from "./config";
-import { ADDRESS_KEY } from "./my-address";
+import { ActionError } from "./errors";
+import { ADDRESS_KEY, setAccount } from "./my-address";
+import type { Signer } from "./wallet";
 
 /** `visitor` is the person using the app. `helper` opens campaigns for them to watch. */
 export type Role = "visitor" | "helper";
@@ -14,27 +16,25 @@ const KEYS: Record<Role, string> = { visitor: "makegood.testnet-account", helper
 const usdc = new Asset(TOKEN.code, TOKEN.issuer);
 const server = new rpc.Server(RPC_URL);
 
-export class ActionError extends Error {
-  constructor(message: string, readonly kind: "bonus-taken" | "too-early" | "refused" | "network") {
-    super(message);
-  }
-}
 const UNREACHABLE = "Stellar testnet didn't answer. Nothing was sent. Try again.";
 
 /** The browser's test account. Saved only once the network has funded it. */
-export async function account(role: Role) {
+export async function testKey(role: Role) {
   const saved = localStorage.getItem(KEYS[role]);
   const key = saved ? Keypair.fromSecret(saved) : Keypair.random();
   if (!saved) {
     await server.fundAddress(key.publicKey());
     localStorage.setItem(KEYS[role], key.secret());
   }
-  if (role === "visitor" && localStorage.getItem(ADDRESS_KEY) !== key.publicKey()) {
-    localStorage.setItem(ADDRESS_KEY, key.publicKey());
-    window.dispatchEvent(new Event(ADDRESS_KEY));
-  }
+  if (role === "visitor" && localStorage.getItem(ADDRESS_KEY) !== key.publicKey()) setAccount("test", key.publicKey());
   return key;
 }
+
+/** Back to the test account, if this browser has made one. */
+export const savedTestAddress = () => {
+  const saved = localStorage.getItem(KEYS.visitor);
+  return saved ? Keypair.fromSecret(saved).publicKey() : null;
+};
 
 const toUnits = (decimal: string) => {
   const [whole, part = ""] = decimal.split(".");
@@ -47,6 +47,12 @@ const toDecimal = (units: bigint) => {
 
 type HorizonAccount = { balances: { asset_code?: string; asset_issuer?: string; balance: string }[] };
 
+/** A wallet's account may be new to testnet. Test XLM is free, and this needs no signature. */
+export async function makeSureItExists(address: string) {
+  const found = await fetch(`${HORIZON_URL}/accounts/${address}`);
+  if (found.status === 404) await server.fundAddress(address);
+}
+
 /** USDC held, or null when the account doesn't exist or can't receive USDC. */
 export async function usdcBalance(address: string): Promise<bigint | null> {
   const found = await fetch(`${HORIZON_URL}/accounts/${address}`);
@@ -58,8 +64,8 @@ export async function usdcBalance(address: string): Promise<bigint | null> {
 }
 
 /** Makes sure an account holds at least `amount` USDC, swapping free test XLM for the rest. */
-export async function holdUsdc(key: Keypair, amount: bigint) {
-  const id = key.publicKey();
+export async function holdUsdc(signer: Signer, amount: bigint) {
+  const id = signer.address;
   const held = await usdcBalance(id);
   if (held !== null && held >= amount) return;
 
@@ -87,10 +93,11 @@ export async function holdUsdc(key: Keypair, amount: bigint) {
         path: best.path.map((p) => (p.asset_code ? new Asset(p.asset_code, p.asset_issuer) : Asset.native())),
       }),
     )
-    .setTimeout(60)
+    .setTimeout(180)
     .build();
-  tx.sign(key);
-  const sent = await server.sendTransaction(tx);
+  const signed = TransactionBuilder.fromXDR(await signer.sign(tx.toXDR()), PASSPHRASE);
+  const sent = await server.sendTransaction(signed);
+  if (sent.status !== "PENDING") throw new ActionError("The swap into test USDC was refused. This account may be out of test XLM.", "refused");
   const done = await server.pollTransaction(sent.hash, { attempts: 30 });
   if (done.status !== "SUCCESS") throw new ActionError("The swap into test USDC didn't go through. Try a smaller amount.", "refused");
 }
