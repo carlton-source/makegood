@@ -1,34 +1,40 @@
 "use client";
-// A throwaway Stellar testnet account, made in the visitor's own browser, so anyone can
-// pledge without installing a wallet. It holds test money only. Loaded on demand: the
+// Throwaway Stellar testnet accounts, made in the visitor's own browser, so anyone can use
+// the app without installing a wallet. They hold test money only. Loaded on demand: the
 // Stellar SDK is too large for the first screen.
-import { Asset, BASE_FEE, Keypair, Operation, TransactionBuilder, contract, rpc } from "@stellar/stellar-sdk";
+import { Asset, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import { HORIZON_URL, PASSPHRASE, RPC_URL, TOKEN } from "./config";
-import { makegood } from "./contract";
+import { ADDRESS_KEY } from "./my-address";
 
-const KEY = "makegood.testnet-account";
+/** `visitor` is the person using the app. `helper` opens campaigns for them to watch. */
+export type Role = "visitor" | "helper";
+export type Step = "account" | "money" | "fee";
+
+const KEYS: Record<Role, string> = { visitor: "makegood.testnet-account", helper: "makegood.testnet-helper" };
 const usdc = new Asset(TOKEN.code, TOKEN.issuer);
 const server = new rpc.Server(RPC_URL);
 
-export class PledgeError extends Error {
-  constructor(message: string, readonly kind: "bonus-taken" | "refused" | "network") {
+export class ActionError extends Error {
+  constructor(message: string, readonly kind: "bonus-taken" | "too-early" | "refused" | "network") {
     super(message);
   }
 }
+const UNREACHABLE = "Stellar testnet didn't answer. Nothing was sent. Try again.";
 
 /** The browser's test account. Saved only once the network has funded it. */
-async function account() {
-  const saved = localStorage.getItem(KEY);
-  if (saved) return Keypair.fromSecret(saved);
-  const made = Keypair.random();
-  await server.fundAddress(made.publicKey());
-  localStorage.setItem(KEY, made.secret());
-  return made;
+export async function account(role: Role) {
+  const saved = localStorage.getItem(KEYS[role]);
+  const key = saved ? Keypair.fromSecret(saved) : Keypair.random();
+  if (!saved) {
+    await server.fundAddress(key.publicKey());
+    localStorage.setItem(KEYS[role], key.secret());
+  }
+  if (role === "visitor" && localStorage.getItem(ADDRESS_KEY) !== key.publicKey()) {
+    localStorage.setItem(ADDRESS_KEY, key.publicKey());
+    window.dispatchEvent(new Event(ADDRESS_KEY));
+  }
+  return key;
 }
-
-export type Step = "account" | "money" | "fee";
-
-type HorizonAccount = { balances: { asset_code?: string; asset_issuer?: string; balance: string }[] };
 
 const toUnits = (decimal: string) => {
   const [whole, part = ""] = decimal.split(".");
@@ -39,22 +45,25 @@ const toDecimal = (units: bigint) => {
   return `${s.slice(0, -7)}.${s.slice(-7)}`;
 };
 
-/** Makes sure the account exists and holds at least `amount` USDC, swapping free test XLM for it. */
-async function prepare(key: Keypair, amount: bigint, onStep: (s: Step) => void) {
-  const id = key.publicKey();
-  let found = await fetch(`${HORIZON_URL}/accounts/${id}`);
-  if (found.status === 404) {
-    await server.fundAddress(id);
-    found = await fetch(`${HORIZON_URL}/accounts/${id}`);
-  }
-  if (!found.ok) throw new PledgeError("Stellar testnet didn't answer. Nothing was sent. Try again.", "network");
+type HorizonAccount = { balances: { asset_code?: string; asset_issuer?: string; balance: string }[] };
+
+/** USDC held, or null when the account doesn't exist or can't receive USDC. */
+export async function usdcBalance(address: string): Promise<bigint | null> {
+  const found = await fetch(`${HORIZON_URL}/accounts/${address}`);
+  if (found.status === 404) return null;
+  if (!found.ok) throw new ActionError(UNREACHABLE, "network");
   const { balances } = (await found.json()) as HorizonAccount;
   const line = balances.find((b) => b.asset_code === usdc.code && b.asset_issuer === usdc.issuer);
-  const held = line ? toUnits(line.balance) : BigInt(0);
-  if (held >= amount) return;
+  return line ? toUnits(line.balance) : null;
+}
 
-  onStep("money");
-  const need = toDecimal(amount - held);
+/** Makes sure an account holds at least `amount` USDC, swapping free test XLM for the rest. */
+export async function holdUsdc(key: Keypair, amount: bigint) {
+  const id = key.publicKey();
+  const held = await usdcBalance(id);
+  if (held !== null && held >= amount) return;
+
+  const need = toDecimal(amount - (held ?? BigInt(0)));
   const query = new URLSearchParams({
     source_assets: "native",
     destination_asset_type: "credit_alphanum4",
@@ -65,7 +74,7 @@ async function prepare(key: Keypair, amount: bigint, onStep: (s: Step) => void) 
   const quotes = await fetch(`${HORIZON_URL}/paths/strict-receive?${query}`).then((r) => r.json());
   type Quote = { source_amount: string; path: { asset_code?: string; asset_issuer?: string }[] };
   const best = (quotes._embedded?.records as Quote[] | undefined)?.sort((a, b) => Number(a.source_amount) - Number(b.source_amount))[0];
-  if (!best) throw new PledgeError("Nobody is selling enough test USDC right now. Try a smaller amount.", "refused");
+  if (!best) throw new ActionError("Nobody is selling enough test USDC right now. Try a smaller amount.", "refused");
   const tx = new TransactionBuilder(await server.getAccount(id), { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
     .addOperation(Operation.changeTrust({ asset: usdc }))
     .addOperation(
@@ -83,54 +92,5 @@ async function prepare(key: Keypair, amount: bigint, onStep: (s: Step) => void) 
   tx.sign(key);
   const sent = await server.sendTransaction(tx);
   const done = await server.pollTransaction(sent.hash, { attempts: 30 });
-  if (done.status !== "SUCCESS")
-    throw new PledgeError("The swap into test USDC didn't go through, so nothing was pledged. Try a smaller amount.", "refused");
-}
-
-export type PledgeInput = { id: number; name: string; amount: bigint; minBonus: bigint };
-
-async function build(input: PledgeInput) {
-  const key = await account();
-  const client = makegood({ publicKey: key.publicKey(), ...contract.basicNodeSigner(key, PASSPHRASE) });
-  const tx = await client.pledge({
-    id: input.id,
-    backer: key.publicKey(),
-    name: input.name,
-    amount: input.amount,
-    min_bonus: input.minBonus,
-  });
-  if (tx.result.isErr()) {
-    const reason = tx.result.unwrapErr().message;
-    throw new PledgeError(reason, reason.startsWith("Someone pledged first") ? "bonus-taken" : "refused");
-  }
-  return tx;
-}
-
-const asPledgeError = (e: unknown) =>
-  e instanceof PledgeError
-    ? e
-    : new PledgeError("Stellar testnet didn't answer as expected. Check the line below before trying again.", "network");
-
-/** Gets the account ready and returns the most the network can charge, in XLM units. */
-export async function review(input: PledgeInput, onStep: (s: Step) => void) {
-  try {
-    onStep("account");
-    await prepare(await account(), input.amount, onStep);
-    onStep("fee");
-    const tx = await build(input);
-    return { maxFee: BigInt(tx.built!.fee) };
-  } catch (e) {
-    throw asPledgeError(e);
-  }
-}
-
-/** Signs, sends, and waits until the network confirms. Returns the place in line. */
-export async function pledge(input: PledgeInput) {
-  try {
-    const tx = await build(input);
-    const sent = await tx.signAndSend();
-    return { n: sent.result.unwrap() + 1, hash: sent.sendTransactionResponse!.hash };
-  } catch (e) {
-    throw asPledgeError(e);
-  }
+  if (done.status !== "SUCCESS") throw new ActionError("The swap into test USDC didn't go through. Try a smaller amount.", "refused");
 }

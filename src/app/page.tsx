@@ -1,5 +1,7 @@
 import { CampaignLive } from "@/components/campaign-live";
+import { Header } from "@/components/header";
 import { Line } from "@/components/line";
+import { WatchOne } from "@/components/watch-one";
 import { CONTRACT_ID, FEATURED, MISSED, TOKEN, contractUrl, txUrl } from "@/lib/config";
 import { show } from "@/lib/money";
 import { readCampaignCached } from "@/lib/read";
@@ -12,17 +14,12 @@ export default async function Home() {
 
   return (
     <>
-      <header className="flex items-center justify-between px-4 py-4 sm:px-8">
-        <span className="font-display text-xl font-extrabold tracking-tight">{site.name}</span>
-        <a href={contractUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
-          See the contract
-        </a>
-      </header>
+      <Header />
       <main>
-        <CampaignLive initial={live} headline={site.thesis} lede={site.lede} />
+        <CampaignLive initial={live} intro={{ headline: site.thesis, lede: site.lede }} suggested="120" />
 
         <section className="border-t border-divider bg-surface-raised px-4 py-(--gap) sm:px-8">
-          <div className="mx-auto grid max-w-page gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
             <div>
               <h2 className="font-display text-h2 font-extrabold tracking-tight text-balance">This one missed. Look what came back.</h2>
               <p className="mt-3 max-w-[48ch] text-pretty text-text-muted">
@@ -32,13 +29,14 @@ export default async function Home() {
               <a href={txUrl(MISSED.refundTx)} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
                 View the refund transaction
               </a>
+              <WatchOne />
             </div>
             <Line campaign={missed} settled />
           </div>
         </section>
 
         <section className="border-t border-divider bg-surface-raised px-4 py-(--gap) sm:px-8">
-          <div className="mx-auto max-w-page">
+          <div>
             <h2 className="font-display text-h2 font-extrabold tracking-tight">What to know before you pledge</h2>
             <dl className="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
               <Fact term="Nobody holds the keys">
@@ -58,7 +56,12 @@ export default async function Home() {
         </section>
       </main>
       <footer className="bg-surface-raised px-4 pb-10 text-small text-text-muted sm:px-8">
-        <p className="mx-auto max-w-page border-t border-divider pt-4 break-all">Contract {CONTRACT_ID}</p>
+        <p className="border-t border-divider pt-4 break-all">
+          Contract{" "}
+          <a href={contractUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+            {CONTRACT_ID}
+          </a>
+        </p>
       </footer>
     </>
   );

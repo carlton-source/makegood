@@ -5,9 +5,9 @@ import { show } from "@/lib/money";
 // Laid out three times, once per width, so a phone gets a taller wall of fewer bricks
 // instead of a shrunken desktop one. Only one is ever displayed.
 const LAYOUTS = [
-  { per: 7, label: 3, className: "sm:hidden" },
-  { per: 10, label: 2.5, className: "hidden sm:block lg:hidden" },
-  { per: 12, label: 2, className: "hidden lg:block" },
+  { per: 7, label: 3, className: "sm:hidden", name: "@min-[4.5rem]:inline" },
+  { per: 10, label: 2.5, className: "hidden sm:block lg:hidden", name: "@min-[6rem]:inline" },
+  { per: 12, label: 2, className: "hidden lg:block", name: "@min-[8rem]:inline" },
 ];
 
 const amount = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
@@ -31,6 +31,7 @@ export function Wall({ campaign: c, you, newest }: { campaign: Campaign; you: nu
                   data-tone={b.tone}
                   data-early={b.early || undefined}
                   data-new={b.isNew || undefined}
+                  data-gone={b.gone || undefined}
                   style={{ left: `calc(${b.left}% + 1px)`, width: `calc(${b.width}% - 2px)`, "--i": b.i } as React.CSSProperties}
                 />
               ))}
@@ -42,8 +43,8 @@ export function Wall({ campaign: c, you, newest }: { campaign: Campaign; you: nu
                 >
                   <span className="flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3">
                     <span className="font-sans text-label font-semibold tabular-nums sm:text-small">#{t.n}</span>
-                    <span className="hidden truncate @min-[4.5rem]:inline">{t.name || "No name"}</span>
-                    <span className="hidden tabular-nums @min-[8.5rem]:inline">{amount.format(t.amount)}</span>
+                    <span className={`hidden truncate ${l.name}`}>{t.name || "No name"}</span>
+                    <span className="hidden tabular-nums @min-[8.5rem]:inline">{t.back === null ? amount.format(t.amount) : `${amount.format(t.back)} back`}</span>
                   </span>
                 </span>
               ))}

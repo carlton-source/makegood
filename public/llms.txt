@@ -2,13 +2,20 @@
 
 > If the group falls short, the first to pay get back more than they put in.
 
-Replace this with two sentences on how it works, in the words of the product itself: what happens, and what checks it. AI screens and link previews read this before anything else.
+Makegood is group fundraising on Stellar. Whoever starts a campaign locks a bonus in a smart contract before anyone pledges. If the target is met by the deadline, the payee is paid and the bonus goes back to the organiser. If it isn't, every backer is refunded in full and the earliest pledges also earn the bonus. The contract holds the money, has no admin and can't be upgraded.
+
+## Try it
+
+- Pledge, with no wallet: https://makegood-taupe.vercel.app (the app makes a free test account in the browser)
+- Watch one miss: the button on the home page opens a real campaign that ends in 90 seconds, so you can pledge, let it miss and refund yourself
+- Start a campaign: https://makegood-taupe.vercel.app/start
 
 ## Proof
 
+- Source code: https://github.com/carlton-source/makegood
 - Contract on Stellar testnet: https://stellar.expert/explorer/testnet/contract/CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2
 - A campaign that missed, with all six backers refunded in one transaction: https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6
 
 ## Limits
 
-Stellar testnet only, with test money. Not audited. The mechanism is known in economics as a refund bonus, or dominant assurance contract; it is not new to the world.
+Stellar testnet only, with test money. Not audited. The contract can't check that the payee delivers. The mechanism is known in economics as a refund bonus, or dominant assurance contract; it is not new to the world.

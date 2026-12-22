@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Hepta_Slab } from "next/font/google";
+import { Hanken_Grotesk, Hepta_Slab } from "next/font/google";
 import site from "@/lib/site.json";
 import "./globals.css";
 
@@ -10,7 +10,7 @@ const origin = host ? `https://${host}` : `http://localhost:${process.env.PORT ?
 
 // Both OFL-1.1, self-hosted at build time by next/font.
 const hepta = Hepta_Slab({ subsets: ["latin", "latin-ext"], weight: "800", variable: "--font-hepta", display: "swap" });
-const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
+const hanken = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-hanken", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
@@ -24,7 +24,7 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${hepta.variable} ${geist.variable}`}>
+    <html lang="en" className={`${hepta.variable} ${hanken.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

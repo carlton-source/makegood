@@ -29,6 +29,12 @@ function bonusAt(pledged: bigint, early: bigint, bps: number) {
   return ((pledged < early ? pledged : early) * BigInt(bps)) / BPS;
 }
 
+/** The bonus backers have earned so far. */
+export const bonusEarned = (c: { pledged: bigint; early: bigint; bonusBps: number }) => bonusAt(c.pledged, c.early, c.bonusBps);
+
+/** The whole bonus an organiser locks. */
+export const lockedBonus = (early: bigint, bps: number) => bonusAt(early, early, bps);
+
 /** The bonus a pledge would earn if it landed next. */
 export function bonusFor(amount: bigint, c: { pledged: bigint; early: bigint; bonusBps: number }) {
   return bonusAt(c.pledged + amount, c.early, c.bonusBps) - bonusAt(c.pledged, c.early, c.bonusBps);

@@ -4,8 +4,8 @@ import type { Campaign } from "./campaign";
 import { toNumber } from "./money";
 
 export type Kind = "bonus" | "plain" | "you" | "gap";
-export type Brick = { left: number; width: number; kind: Kind; early: boolean; tone: number; isNew: boolean; i: number };
-export type Label = { left: number; width: number; n: number; name: string; amount: number; kind: Kind };
+export type Brick = { left: number; width: number; kind: Kind; early: boolean; tone: number; isNew: boolean; gone: boolean; i: number };
+export type Label = { left: number; width: number; n: number; name: string; amount: number; kind: Kind; back: number | null };
 export type Course = { bricks: Brick[]; labels: Label[] };
 
 const NICE = [1, 2, 5];
@@ -16,7 +16,7 @@ export function brickSize(target: number) {
   return size;
 }
 
-type Run = { from: number; to: number; n: number; name: string; you: boolean };
+type Run = { from: number; to: number; n: number; name: string; you: boolean; back: number | null };
 
 export function layWall(c: Campaign, perCourse: number, labelBricks: number, you: number, newest: number | null): Course[] {
   const target = toNumber(c.target);
@@ -28,10 +28,10 @@ export function layWall(c: Campaign, perCourse: number, labelBricks: number, you
   let at = 0;
   for (const p of c.pledges) {
     const to = at + toNumber(p.amount);
-    runs.push({ from: at, to, n: p.n, name: p.name, you: false });
+    runs.push({ from: at, to, n: p.n, name: p.name, you: false, back: p.refunded ? toNumber(p.amount + p.bonus) : null });
     at = to;
   }
-  if (you > 0 && at < target) runs.push({ from: at, to: Math.min(at + you, target), n: c.pledges.length + 1, name: "You", you: true });
+  if (you > 0 && at < target) runs.push({ from: at, to: Math.min(at + you, target), n: c.pledges.length + 1, name: "You", you: true, back: null });
 
   const kindAt = (x: number): Kind => {
     const run = runs.find((r) => x > r.from && x < r.to);
@@ -61,6 +61,7 @@ export function layWall(c: Campaign, perCourse: number, labelBricks: number, you
         name: r.name,
         amount: r.to - r.from,
         kind: kindAt(from + (to - from) / 2),
+        back: r.back,
       });
     }
 
@@ -83,6 +84,7 @@ export function layWall(c: Campaign, perCourse: number, labelBricks: number, you
         early: middle < early,
         tone: (row * 5 + i * 3) % 4 === 0 ? 1 : 0,
         isNew: newest !== null && run?.n === newest && !run.you,
+        gone: run !== undefined && run.back !== null,
         i,
       };
     });

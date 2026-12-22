@@ -1,0 +1,15 @@
+{
+  "network": "Stellar testnet",
+  "note": "Every screen used by automated browsers with fresh test accounts. In the third group, three visitors signed pledges to one campaign at the same moment and each got a place",
+  "transactions": [
+    { "label": "Watch one miss: a 90-second campaign opens", "hash": "db97d18fdba1f0860e251ac755598f06a54534cee67dee6be665043fa13226c7" },
+    { "label": "Watch one miss: the visitor pledges 50 USDC, place 1", "hash": "b6dc3da54e7bd7f2c8b9e6d707959534caf6120b641fd4aac30b41d8ad746267" },
+    { "label": "Watch one miss: the visitor is refunded 55 USDC", "hash": "7d3491e8594d0df521026b964d1548cf5908c919c426a248e5037a189f8a1a7d" },
+    { "label": "Watch one miss: the 15 USDC of bonus nobody earned goes back to the organiser", "hash": "81854cf4e04a59f26e8e4e66131e581d3d568cce497b350515654c84b144b36e" },
+    { "label": "Start a campaign: a 500 USDC campaign opens", "hash": "9ce0fe252e8022a3ea6f4dafcf53c2bd0d17c0c6ce47cd163b7b7f5d276ee438" },
+    { "label": "Three at once: place 1", "hash": "8d2f6f269def337beb783ab90871b2e01410c86d9b68a4efaa7ac90ffacf945d" },
+    { "label": "Three at once: place 2", "hash": "55e96e4bc92ce4a1687bc27135946913ad2a3c867da15952547e78a879842ca5" },
+    { "label": "Three at once: place 3", "hash": "fd262b32a37a4ecf02787f621195a47f017ff0d54b1ff547ed6487f370f49830" },
+    { "label": "Target met: 50 USDC is paid to the payee and the bonus returned", "hash": "b8877be92f8c6fd71ff76ca849f788d4acb43a21fb09020d9d5d5402632a1763" }
+  ]
+}

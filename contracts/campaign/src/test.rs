@@ -1,7 +1,9 @@
 extern crate std;
 use super::*;
 use soroban_sdk::{
-    testutils::{Address as _, IssuerFlags, Ledger, MockAuth, MockAuthInvoke},
+    testutils::{
+        storage::Persistent as _, Address as _, IssuerFlags, Ledger, MockAuth, MockAuthInvoke,
+    },
     token::{StellarAssetClient, TokenClient},
     IntoVal, String,
 };
@@ -374,4 +376,23 @@ fn text_is_kept_and_bounded() {
             Err(Ok(Error::InvalidText))
         );
     }
+}
+
+/// Nobody touches the campaign for months, so the network archives it. The money is still
+/// there: the next refund brings the entries back.
+#[test]
+fn a_very_late_refund_still_pays() {
+    let f = Fixture::new();
+    let id = f.open();
+    let b = f.backer(100);
+    f.pledge(id, &b, 100);
+    let live_for = f.env.as_contract(&f.client.address, || {
+        f.env.storage().persistent().get_ttl(&Key::Pledge(id, 0))
+    });
+    f.env.ledger().with_mut(|l| {
+        l.timestamp = DEADLINE + 400 * 24 * 60 * 60;
+        l.sequence_number += live_for + 1;
+    });
+    assert_eq!(f.client.refund_many(&id, &0, &10), 1);
+    assert_eq!(f.token.balance(&b), 110);
 }

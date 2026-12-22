@@ -11,6 +11,13 @@ export type ChainCampaign = {
 export type MakegoodClient = contract.Client & {
   campaign(args: { id: number }): Promise<Tx<ChainCampaign>>;
   pledges(args: { id: number; from: number; limit: number }): Promise<Tx<ChainPledge[]>>;
+  create(args: {
+    organiser: string; payee: string; token: string; title: string; target: bigint;
+    deadline: bigint; early_cap: bigint; bonus_bps: number;
+  }): Promise<Tx<number>>;
+  refund_many(args: { id: number; from: number; limit: number }): Promise<Tx<number>>;
+  reclaim(args: { id: number }): Promise<Tx<bigint>>;
+  payout(args: { id: number }): Promise<Tx<void>>;
   pledge(args: { id: number; backer: string; name: string; amount: bigint; min_bonus: bigint }): Promise<Tx<number>>;
 };
 

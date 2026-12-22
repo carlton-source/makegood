@@ -3,16 +3,10 @@
 import { Drawer } from "@base-ui/react/drawer";
 import { useId, useRef, useState } from "react";
 import type { Campaign } from "@/lib/campaign";
-import { MAX_NAME_BYTES, TOKEN, txUrl } from "@/lib/config";
+import { MAX_NAME_BYTES, TOKEN, byteLength, txUrl } from "@/lib/config";
 import { bonusFor, show } from "@/lib/money";
 import type { Step } from "@/lib/test-account";
-
-const STEPS: Record<Step, string> = {
-  account: "Making you a free test account…",
-  money: `Swapping free test XLM for ${TOKEN.code}…`,
-  fee: "Working out the network fee…",
-};
-const bytes = (s: string) => new TextEncoder().encode(s).length;
+import { ByteCount, Fee, PRIMARY, Row, SECONDARY, Sheet, stepText } from "./sheet";
 
 type Phase =
   | { at: "preparing"; step: Step }
@@ -27,13 +21,16 @@ export function PledgeDrawer({
   bonus,
   refresh,
   onPledged,
+  onActive,
   onSee,
 }: {
   campaign: Campaign;
   amount: bigint | null;
   bonus: bigint;
   refresh: () => Promise<Campaign | null>;
-  onPledged: (n: number) => Promise<void>;
+  onPledged: (n: number, ledger: number) => Promise<void>;
+  /** True from opening until fully closed, so the page keeps this mounted even if the campaign ends meanwhile. */
+  onActive: (active: boolean) => void;
   onSee: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -44,7 +41,7 @@ export function PledgeDrawer({
   const [terms, setTerms] = useState({ amount: BigInt(0), bonus: BigInt(0) });
   const run = useRef(0);
   const nameId = useId();
-  const used = bytes(name.trim());
+  const used = byteLength(name.trim());
   const nameOk = used <= MAX_NAME_BYTES;
 
   async function prepare(t: typeof terms) {
@@ -52,8 +49,8 @@ export function PledgeDrawer({
     setTerms(t);
     setPhase({ at: "preparing", step: "account" });
     try {
-      const { review } = await import("@/lib/test-account");
-      const { maxFee } = await review({ id: campaign.id, name: "", amount: t.amount, minBonus: t.bonus }, (step) => {
+      const { reviewPledge } = await import("@/lib/actions");
+      const maxFee = await reviewPledge({ id: campaign.id, name: "", amount: t.amount, minBonus: t.bonus }, (step) => {
         if (run.current === me) setPhase({ at: "preparing", step });
       });
       if (run.current === me) setPhase({ at: "ready", maxFee });
@@ -79,10 +76,10 @@ export function PledgeDrawer({
     if (phase.at !== "ready" || !nameOk) return;
     setPhase({ at: "sending", maxFee: phase.maxFee });
     try {
-      const { pledge } = await import("@/lib/test-account");
+      const { pledge } = await import("@/lib/actions");
       const done = await pledge({ id: campaign.id, name: name.trim(), amount: terms.amount, minBonus: terms.bonus });
       setPhase({ at: "done", ...done });
-      await onPledged(done.n);
+      await onPledged(done.n, done.ledger);
     } catch (e) {
       await fail(e);
     }
@@ -95,35 +92,34 @@ export function PledgeDrawer({
     <Drawer.Root
       open={open}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen && phase.at === "done") onSee();
+        if (isOpen) return;
+        if (phase.at === "done") onSee();
+        onActive(false);
       }}
       onOpenChange={(next) => {
         if (sending) return;
         setOpen(next);
+        if (next) onActive(true);
         if (next && amount !== null) void prepare({ amount, bonus });
         else run.current++;
       }}
     >
       <Drawer.Trigger
         disabled={amount === null}
-        className="press h-13 flex-1 rounded-sm bg-accent px-4 text-lg font-semibold text-white tabular-nums disabled:opacity-60"
+        className={`flex-1 ${PRIMARY}`}
       >
         Pledge {amount === null ? "" : show(amount)}
       </Drawer.Trigger>
-      <Drawer.Portal>
-        <Drawer.Backdrop className="drawer-back" />
-        <Drawer.Viewport className="fixed inset-0 flex items-end justify-center">
-          <Drawer.Popup className="drawer max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-md bg-surface-raised px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none sm:px-6">
-            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-divider" />
-            <Drawer.Content>
+      <Sheet>
               {phase.at === "done" ? (
                 <div>
                   <Drawer.Title className="font-display text-h2 font-extrabold">You’re #{phase.n} in line.</Drawer.Title>
                   <Drawer.Description className="mt-2 text-text-muted">
-                    {show(terms.amount)} {TOKEN.code} is in, confirmed by the network. If the campaign misses its target, {show(terms.amount + terms.bonus)} comes back to you.
+                    {show(terms.amount)} {TOKEN.code} is in, confirmed by the network.{" "}
+                    {campaign.pledged >= campaign.target ? "The target is met." : `If the campaign misses its target, ${show(terms.amount + terms.bonus)} comes back to you.`}
                   </Drawer.Description>
                   <div className="mt-5 flex flex-wrap items-center gap-4">
-                    <Drawer.Close className="press h-13 rounded-sm bg-accent px-6 text-lg font-semibold text-white">See your bricks</Drawer.Close>
+                    <Drawer.Close className={PRIMARY}>See your bricks</Drawer.Close>
                     <a href={txUrl(phase.hash)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
                       View the transaction
                     </a>
@@ -147,7 +143,7 @@ export function PledgeDrawer({
                       {show(terms.amount + terms.bonus)} back
                       {terms.bonus > 0 && <span className="ml-2 rounded-sm bg-bonus px-1.5 text-small">+{show(terms.bonus)} bonus</span>}
                     </Row>
-                    <Row label="Network fee">{fee === null ? <Pending /> : <>up to {show(fee)} test XLM</>}</Row>
+                    <Fee max={fee} />
                   </dl>
                   <p className="mt-3 text-small text-text-muted">The fee goes to the network, so it doesn’t come back with a refund.</p>
                   {terms.bonus > 0 && (
@@ -162,9 +158,7 @@ export function PledgeDrawer({
                       <label htmlFor={nameId} className="font-semibold">
                         Name on your bricks <span className="font-normal text-text-muted">(optional)</span>
                       </label>
-                      <span className={`text-small tabular-nums ${nameOk ? "text-text-muted" : "font-semibold text-danger"}`}>
-                        {used} of {MAX_NAME_BYTES} bytes
-                      </span>
+                      <ByteCount used={used} max={MAX_NAME_BYTES} />
                     </div>
                     <input
                       id={nameId}
@@ -182,7 +176,7 @@ export function PledgeDrawer({
                   </div>
 
                   <div role="status" className="mt-4 min-h-10 text-small">
-                    {phase.at === "preparing" && STEPS[phase.step]}
+                    {phase.at === "preparing" && stepText(phase.step)}
                     {phase.at === "ready" && "Ready. A test account in this browser signs it, so you don’t need a wallet."}
                     {sending && "Sent. Waiting for the network to confirm…"}
                     {phase.at === "failed" && <span className="font-semibold text-danger">{phase.message}</span>}
@@ -192,7 +186,7 @@ export function PledgeDrawer({
                       <button
                         type="button"
                         onClick={() => void prepare({ amount: terms.amount, bonus: bonusFor(terms.amount, campaign) })}
-                        className="press h-13 flex-1 rounded-sm bg-accent px-4 text-lg font-semibold text-white"
+                        className={`flex-1 ${PRIMARY}`}
                       >
                         {phase.again}
                       </button>
@@ -200,34 +194,18 @@ export function PledgeDrawer({
                       <button
                         type="submit"
                         disabled={phase.at !== "ready" || !nameOk}
-                        className="press h-13 flex-1 rounded-sm bg-accent px-4 text-lg font-semibold text-white tabular-nums disabled:opacity-60"
+                        className={`flex-1 ${PRIMARY}`}
                       >
                         {sending ? "Confirming…" : `Sign and pledge ${show(terms.amount)}`}
                       </button>
                     )}
-                    <Drawer.Close disabled={sending} className="press h-13 rounded-sm border-2 border-border px-5 font-semibold disabled:opacity-60">
+                    <Drawer.Close disabled={sending} className={SECONDARY}>
                       Cancel
                     </Drawer.Close>
                   </div>
                 </form>
               )}
-            </Drawer.Content>
-          </Drawer.Popup>
-        </Drawer.Viewport>
-      </Drawer.Portal>
+      </Sheet>
     </Drawer.Root>
   );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt>{label}</dt>
-      <dd className="text-right font-semibold">{children}</dd>
-    </div>
-  );
-}
-
-function Pending() {
-  return <span role="img" aria-label="working it out" className="inline-block h-4 w-28 animate-pulse rounded-sm bg-divider" />;
 }
