@@ -8,6 +8,9 @@ on:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22.12.0, 26] # the oldest the README promises, and the one we use
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -15,7 +18,7 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1 # reads the version from package.json's packageManager
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 26
+          node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint

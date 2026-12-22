@@ -7,7 +7,20 @@ Group fundraising on Stellar. Whoever starts a campaign locks a bonus before any
 - **Target met:** the payee gets the money, and the bonus goes back to the organiser.
 - **Target missed:** every backer is refunded in full, and the earliest pledges also earn the bonus.
 
-Economists call this a refund bonus, or a dominant assurance contract. It gives people a reason to pay first instead of waiting to see who else does.
+## Who it's for
+
+- **Groups paying for something they'll share:** a club resurfacing its pitch, a hall replacing its boiler, neighbours fixing a road. Everyone wants it, and everyone waits to see who pays first.
+- **Anyone who needs enough people before they can commit:** a coach that only runs with 30 seats sold, or a supplier with a minimum order.
+
+The organiser needs the bonus money up front. For a 1,200 USDC target where the first 500 earns 10%, that's 50 USDC, and all of it comes back if the target is met.
+
+## Why the bonus
+
+Plain all-or-nothing fundraising makes paying first safe, but gives nobody a reason to do it. Here, going first pays off even if the group lets you down.
+
+Economists call this a refund bonus, or a dominant assurance contract. In lab experiments, [Cason, Tabarrok and Zubrickas (2021)](https://econpapers.repec.org/RePEc:eee:gamebe:v:129:y:2021:i:c:p:78-95) found that refund bonuses "can increase the rate of campaign success by 50% or more", and that paying only the early contributors worked as well as paying everyone while costing less. That's why Makegood's bonus goes to the first in line.
+
+The idea isn't ours. When we searched in December 2026, we didn't find another project on Stellar that does it.
 
 ## Status
 
@@ -19,17 +32,26 @@ The contract and the app both run on Stellar testnet. You can start a campaign, 
 - **A campaign that missed:** [six backers refunded in one transaction](https://stellar.expert/explorer/testnet/tx/dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6)
 - **Every transaction, and how to check it:** [docs/evidence](docs/evidence)
 
-## Run it
+## How to run
 
-Needs Node 22+, pnpm, Rust with the `wasm32v1-none` target, and the Stellar CLI.
+**The app** needs Node 22.12+ and pnpm. There are no environment variables or keys to set.
 
 ```bash
-pnpm install && pnpm dev                 # the app
-cargo test                               # the contract's tests
-stellar contract build                   # build the contract
-node scripts/live-run.mjs my-run.json    # the whole flow on testnet, with throwaway accounts (about 2 minutes)
-node scripts/keep-alive.mjs 14           # pay for 14 more days of storage on testnet
+pnpm install && pnpm dev
 ```
+
+Open http://localhost:3000. It talks to the live contract on testnet, so you can pledge straight away.
+
+**The contract** needs Rust with the `wasm32v1-none` target, and the Stellar CLI.
+
+```bash
+cargo test                               # its tests
+stellar contract build                   # build it
+shasum -a 256 target/wasm32v1-none/release/campaign.wasm
+node scripts/live-run.mjs my-run.json    # the whole flow on testnet, with throwaway accounts (about 2 minutes)
+```
+
+The third command should print the `wasmHash` in [deployments/testnet.json](deployments/testnet.json), which means the source here is the code that's live. We got a match with Rust 1.100.1 and Stellar CLI 30.1.0; other versions can produce a different file.
 
 ## Where things are
 
@@ -42,7 +64,8 @@ node scripts/keep-alive.mjs 14           # pay for 14 more days of storage on te
 
 ## Limits
 
-- Testnet only, with a test token that has no value. Not audited.
+- Testnet only, with a test token that has no value. Not audited. Nothing in the app is mocked.
+- No real group has used it yet.
 - The contract can't check that the payee delivers what was promised.
 - An organiser can pledge to their own campaign, either to reach the target or to take the early places.
 - Campaign titles and backer names are public and permanent.

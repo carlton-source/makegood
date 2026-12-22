@@ -50,6 +50,7 @@ async function upload() {
     env: { ...process.env, STELLAR_ACCOUNT: who.organiser.secret() },
     encoding: "utf8",
   });
+  if (r.status === 0 && r.stderr.includes("already installed")) return console.log("  the contract's code is already on testnet, so there is nothing to upload");
   const hash = r.stderr.match(/Signing transaction: ([0-9a-f]{64})/)?.[1];
   if (r.status !== 0 || !hash) throw new Error(`upload failed: ${r.stderr}`);
   return confirm("upload contract", hash);

@@ -4,6 +4,10 @@
 
 Makegood is group fundraising on Stellar. Whoever starts a campaign locks a bonus in a smart contract before anyone pledges. If the target is met by the deadline, the payee is paid and the bonus goes back to the organiser. If it isn't, every backer is refunded in full and the earliest pledges also earn the bonus. The contract holds the money, has no admin and can't be upgraded.
 
+## Who it's for
+
+Groups paying for something they'll share (a pitch, a boiler, a road), and anyone who needs enough people before they can commit, such as a coach trip or a supplier with a minimum order. No real group has used it yet.
+
 ## Try it
 
 - Pledge, with no wallet: https://makegood-taupe.vercel.app (the app makes a free test account in the browser; Varial, formerly Freighter, and Albedo also work)
