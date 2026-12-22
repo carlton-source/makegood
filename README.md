@@ -65,7 +65,7 @@ The third command should print the `wasmHash` in [deployments/testnet.json](depl
 ## Limits
 
 - Testnet only, with a test token that has no value. Not audited. Nothing in the app is mocked.
-- No real group has used it yet.
+- No real group has used it yet. The two campaigns on the home page are examples we ran ourselves: the transactions are real, but the first three backers of one and all six of the other are our own test accounts.
 - The contract can't check that the payee delivers what was promised.
 - An organiser can pledge to their own campaign, either to reach the target or to take the early places.
 - Campaign titles and backer names are public and permanent.

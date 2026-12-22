@@ -3,7 +3,7 @@ import { Header } from "@/components/header";
 import { Line } from "@/components/line";
 import { Wall } from "@/components/wall";
 import { WatchOne } from "@/components/watch-one";
-import { CONTRACT_ID, FEATURED, MISSED, TOKEN, contractUrl, txUrl } from "@/lib/config";
+import { CONTRACT_ID, FEATURED, MISSED, TOKEN, contractUrl, exampleNote, txUrl } from "@/lib/config";
 import { show } from "@/lib/money";
 import { readCampaignCached } from "@/lib/read";
 import site from "@/lib/site.json";
@@ -17,7 +17,7 @@ export default async function Home() {
     <>
       <Header />
       <main>
-        <CampaignLive initial={live} intro={{ headline: site.thesis, lede: site.lede }} suggested="120" />
+        <CampaignLive initial={live} intro={{ headline: site.thesis, lede: site.lede }} suggested="100" />
 
         <div className="sky pt-10">
           <Wall campaign={missed} you={0} newest={null} />
@@ -31,6 +31,7 @@ export default async function Home() {
                 “{missed.title}” reached {show(missed.pledged)} of {show(missed.target)} {TOKEN.code} before its deadline. All {missed.pledges.length} backers were repaid in one
                 transaction: {show(back)} {TOKEN.code} in total.
               </p>
+              <p className="mt-3 max-w-[48ch] text-pretty text-text-muted">{exampleNote(missed.id)}</p>
               <a href={txUrl(MISSED.refundTx)} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">
                 View the refund transaction
               </a>

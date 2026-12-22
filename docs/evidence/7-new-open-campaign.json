@@ -1,0 +1,73 @@
+{
+  "network": "Stellar testnet",
+  "ranAt": "2026-12-22T18:51:13.484Z",
+  "contractId": "CAC7DDVFCZS2SPRHGR7QZGZFFM2FKIQF2CPHBD7CIRORW6FRGIQHJEH2",
+  "token": "Circle testnet USDC",
+  "campaigns": {
+    "missed": 3,
+    "live": 38
+  },
+  "refundTx": "dfa1342ffbede38e52c1ceede986da32fef720c267d2683d5c3b574305120ba6",
+  "transactions": [
+    {
+      "label": "payee swaps test XLM for USDC",
+      "hash": "48d3db0367e84ddbae12c594b202688ee46ed7f42aac6a8833f65426d71e39cf",
+      "ledger": 6388359
+    },
+    {
+      "label": "Mei swaps test XLM for USDC",
+      "hash": "47e95347bc86432f6895372ae064752b001e947fd5655f4c26a00436582c9916",
+      "ledger": 6388359
+    },
+    {
+      "label": "Joe swaps test XLM for USDC",
+      "hash": "2e5c748922ebf69799753dd012e958c1c1c058326fcb0aece138272d8bce4b61",
+      "ledger": 6388359
+    },
+    {
+      "label": "Tunde swaps test XLM for USDC",
+      "hash": "b358b733e5f96fa258afbee5293fb7a3ef4bb1d79320f3e652cfeec8aeab749f",
+      "ledger": 6388359
+    },
+    {
+      "label": "Ada swaps test XLM for USDC",
+      "hash": "aadc40a1bcecf147a8cfaad6bcba4ea3f41bc9b9fbe1eef724cf302bded5d19b",
+      "ledger": 6388359
+    },
+    {
+      "label": "Sam swaps test XLM for USDC",
+      "hash": "f1f991bc8a7569b3a47070940ccb92aec3f46bb35db1c666e5cd13a1c6c7f865",
+      "ledger": 6388359
+    },
+    {
+      "label": "organiser swaps test XLM for USDC",
+      "hash": "915e1e5ad4bbc59832427a97355e8a242d0bac80bcb52115344f136630c2525d",
+      "ledger": 6388359
+    },
+    {
+      "label": "Priya swaps test XLM for USDC",
+      "hash": "b453ce4d7ee685ee1b138a0b342ed47276dfc6d23af1162daa16229c9e2352e8",
+      "ledger": 6388359
+    },
+    {
+      "label": "open \"Resurface the five-a-side pitch\"",
+      "hash": "81414405df4d5175ed1d2e02da65c9b9e141b66eedf1410c262e69ad22233d98",
+      "ledger": 6388360
+    },
+    {
+      "label": "Priya pledges 180",
+      "hash": "3b47f9d53efe81472a20615c62fe4986628e2694aff1a1a8f214b658e31beb8b",
+      "ledger": 6388361
+    },
+    {
+      "label": "Joe pledges 60",
+      "hash": "fd8c643dd223cae365888cddeb359adb5cd07c5a5e3710989c886fe13cec6d60",
+      "ledger": 6388362
+    },
+    {
+      "label": "Tunde pledges 240",
+      "hash": "0ef0f0476a24060dbcd7ac4b98ae93ef37a94414548cc9ad2c3ac6bce7b27ad7",
+      "ledger": 6388363
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Opens the public campaigns in Circle's testnet USDC on the deployed contract.
 // Backers get their USDC by swapping free test XLM on Stellar's own exchange.
 //   node scripts/seed-usdc.mjs <evidence-file.json>
+// Add --live-only to replace the open campaign and keep the one that missed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Asset, BASE_FEE, Keypair, Networks, Operation, TransactionBuilder, contract, rpc } from "@stellar/stellar-sdk";
 
@@ -62,17 +63,22 @@ const pledge = (c, n, amount, bonus) => call(`${n} pledges ${amount}`, n, "pledg
   id: c, backer: id(n), name: n, amount: units(amount), min_bonus: units(bonus),
 });
 
-const missed = await open("New boiler for the hall", 1200, 75, 500);
-const ends = now() + 75;
-const live = await open("Resurface the five-a-side pitch", 1500, 60 * 86_400, 600);
-for (const p of [["Ada", 200, 20], ["Tunde", 150, 15], ["Priya", 250, 15], ["Joe", 80, 0], ["Mei", 120, 0], ["Sam", 40, 0]])
-  await pledge(missed, ...p);
+const live = await open("Resurface the five-a-side pitch", 3000, 80 * 86_400, 1500);
 for (const p of [["Priya", 180, 18], ["Joe", 60, 6], ["Tunde", 240, 24]]) await pledge(live, ...p);
-while (now() < ends + 8) await new Promise((r) => setTimeout(r, 1000));
-const paid = await call("refund everyone at once", "organiser", "refund_many", { id: missed, from: 0, limit: 20 });
-const refundTx = txs.at(-1).hash;
-if (paid !== 6) throw new Error(`refunded ${paid} of 6`);
-await call("return unearned bonus", "organiser", "reclaim", { id: missed });
+
+async function miss() {
+  const missed = await open("New boiler for the hall", 1200, 75, 500);
+  const ends = now() + 75;
+  for (const p of [["Ada", 200, 20], ["Tunde", 150, 15], ["Priya", 250, 15], ["Joe", 80, 0], ["Mei", 120, 0], ["Sam", 40, 0]])
+    await pledge(missed, ...p);
+  while (now() < ends + 8) await new Promise((r) => setTimeout(r, 1000));
+  const paid = await call("refund everyone at once", "organiser", "refund_many", { id: missed, from: 0, limit: 20 });
+  const refundTx = txs.at(-1).hash;
+  if (paid !== 6) throw new Error(`refunded ${paid} of 6`);
+  await call("return unearned bonus", "organiser", "reclaim", { id: missed });
+  return { missed, refundTx };
+}
+const { missed, refundTx } = process.argv.includes("--live-only") ? deployment : await miss();
 
 writeFileSync(out, JSON.stringify({ network: "Stellar testnet", ranAt: new Date().toISOString(), contractId, token: "Circle testnet USDC", campaigns: { missed, live }, refundTx, transactions: txs }, null, 2) + "\n");
 writeFileSync("deployments/testnet.json", JSON.stringify({ network: deployment.network, contractId, wasmHash: deployment.wasmHash, asset: token, assetCode: "USDC", assetIssuer: usdc.issuer, featured: live, missed, refundTx }, null, 2) + "\n");

@@ -3,7 +3,7 @@
 import NumberFlow from "@number-flow/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { type Campaign, decode, statusOf } from "@/lib/campaign";
-import { TOKEN } from "@/lib/config";
+import { TOKEN, exampleNote } from "@/lib/config";
 import { bonusFor, lockedBonus, parseAmount, show, toNumber } from "@/lib/money";
 import { useMyAddress } from "@/lib/my-address";
 import { useNow } from "@/lib/use-now";
@@ -180,6 +180,7 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
               Places are numbered in the order pledges arrive and can’t be changed. The bonus, {show(bonusLocked)} {TOKEN.code}, was
               locked in the contract before place #1 was taken.
             </p>
+            {exampleNote(c.id) && <p className="mt-3 max-w-[48ch] text-pretty text-text-muted">{exampleNote(c.id)}</p>}
           </div>
           <Line campaign={c} me={me} settled={status === "missed" && c.pledges.length > 0 && c.pledges.every((p) => p.refunded)} />
         </div>
