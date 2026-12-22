@@ -11,7 +11,7 @@ Everything here happened on Stellar testnet and can be read back from the networ
 | [5-real-wallets.json](5-real-wallets.json) | Varial (formerly Freighter) and Albedo each signing every step: get test USDC, pledge, get 55 back for 50 after a miss, start a campaign, fill it, and pay out. |
 | [6-refund-after-archiving.json](6-refund-after-archiving.json) | A refund and a payout made after the network had archived both campaigns. It ran on a private Stellar node, not testnet, so there are no testnet transactions to read back. Rerun it from the [late-refund workflow](../../.github/workflows/late-refund.yml). |
 
-Check any file yourself. It reads every transaction back from Stellar:
+Check files 1 to 5 yourself. It reads every transaction back from Stellar:
 
 ```bash
 node scripts/verify-evidence.mjs docs/evidence/1-full-run.json
