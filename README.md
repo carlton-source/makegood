@@ -71,6 +71,7 @@ The third command should print the `wasmHash` in [deployments/testnet.json](depl
 - The contract can't check that the payee delivers what was promised.
 - An organiser can pledge to their own campaign, either to reach the target or to take the early places.
 - Campaign titles and backer names are public and permanent.
+- The contract keeps no list per person, so the “Yours” page reads every campaign each time. That’s quick at today’s size and would need an index for thousands. It follows the account in use: a test account lives in one browser.
 - Someone has to send the refunds after a missed deadline. Anyone can, for everyone at once.
 - Network fees are separate from pledges and are not refunded.
 - Stellar archives storage nobody pays to keep. A daily job here pays for the test contract. An archived campaign comes back with the next transaction that uses it, which costs that sender a fee, and the app says how much before asking them to sign. We tested this on a private Stellar node with testnet's settings and a two-minute storage lifetime ([result](docs/evidence/6-refund-after-archiving.json)), because testnet itself takes a week to archive anything. Bringing back the contract's own code at testnet's prices is untested; it costs far more than a campaign.

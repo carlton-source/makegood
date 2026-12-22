@@ -40,7 +40,7 @@ class PatientServer extends rpc.Server {
   }
 }
 
-const server = new PatientServer(RPC_URL);
+export const server = new PatientServer(RPC_URL);
 
 // The interface ships with the app (exported from the deployed contract), so a page view
 // doesn't have to download the contract's code first.

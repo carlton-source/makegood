@@ -144,6 +144,7 @@ export function PledgeDrawer({
                     {show(terms.amount)} {TOKEN.code} is in, confirmed by the network.{" "}
                     {campaign.pledged >= campaign.target ? "The target is met." : `If the campaign misses its target, ${show(terms.amount + terms.bonus)} comes back to you.`}
                   </Drawer.Description>
+                  <p className="mt-2 text-text-muted">To find it again, open Yours at the top of any page{wallet === "test" ? " in this browser" : ""}.</p>
                   <div className="mt-5 flex flex-wrap items-center gap-4">
                     <Drawer.Close className={PRIMARY}>See your bricks</Drawer.Close>
                     <a href={txUrl(phase.hash)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">

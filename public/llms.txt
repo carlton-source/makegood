@@ -13,6 +13,7 @@ Groups paying for something they'll share (a pitch, a boiler, a road), and anyon
 - Pledge, with no wallet: https://makegood-taupe.vercel.app (the app makes a free test account in the browser; Varial, formerly Freighter, and Albedo also work)
 - Watch one miss: the button on the home page opens a real campaign that ends in 90 seconds, so you can pledge, let it miss and refund yourself
 - Start a campaign: https://makegood-taupe.vercel.app/start
+- Find what you started or pledged to: https://makegood-taupe.vercel.app/yours
 
 ## Proof
 

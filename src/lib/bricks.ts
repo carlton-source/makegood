@@ -4,8 +4,8 @@ import type { Campaign } from "./campaign";
 import { toNumber } from "./money";
 
 export type Kind = "bonus" | "plain" | "you" | "gap";
-export type Brick = { left: number; width: number; kind: Kind; early: boolean; tone: number; isNew: boolean; gone: boolean; i: number };
-export type Label = { left: number; width: number; n: number; name: string; amount: number; kind: Kind; back: number | null };
+export type Brick = { left: number; width: number; kind: Kind; early: boolean; tone: number; isNew: boolean; gone: boolean; leaving: number | null; i: number };
+export type Label = { left: number; width: number; n: number; name: string; amount: number; kind: Kind; back: number | null; leaving: number | null };
 export type Course = { bricks: Brick[]; labels: Label[] };
 
 const NICE = [1, 2, 5];
@@ -18,13 +18,16 @@ export function brickSize(target: number) {
 
 type Run = { from: number; to: number; n: number; name: string; you: boolean; back: number | null };
 
-export function layWall(c: Campaign, perCourse: number, labelBricks: number, you: number, newest: number | null): Course[] {
+export function layWall(c: Campaign, perCourse: number, labelBricks: number, you: number, newest: number | null, paidBefore?: Set<number>): Course[] {
   const target = toNumber(c.target);
   const early = toNumber(c.early);
   const size = brickSize(target);
   const course = size * perCourse;
 
   const runs: Run[] = [];
+  // Refunds made while someone is watching leave in the order people paid, all within about a second.
+  const step = Math.min(140, 1000 / Math.max(1, c.pledges.length));
+  const leavesAt = (n: number, back: number | null) => (back !== null && paidBefore && !paidBefore.has(n) ? Math.round((n - 1) * step) : null);
   let at = 0;
   for (const p of c.pledges) {
     const to = at + toNumber(p.amount);
@@ -62,6 +65,7 @@ export function layWall(c: Campaign, perCourse: number, labelBricks: number, you
         amount: r.to - r.from,
         kind: kindAt(from + (to - from) / 2),
         back: r.back,
+        leaving: leavesAt(r.n, r.back),
       });
     }
 
@@ -85,6 +89,7 @@ export function layWall(c: Campaign, perCourse: number, labelBricks: number, you
         tone: (row * 5 + i * 3) % 4 === 0 ? 1 : 0,
         isNew: newest !== null && run?.n === newest && !run.you,
         gone: run !== undefined && run.back !== null,
+        leaving: run ? leavesAt(run.n, run.back) : null,
         i,
       };
     });

@@ -25,7 +25,8 @@ function Town() {
   );
 }
 
-export function Wall({ campaign: c, you, newest }: { campaign: Campaign; you: number; newest: number | null }) {
+/** `paidBefore`: refunds made before the page opened. Leave it out and every refund is history. */
+export function Wall({ campaign: c, you, newest, paidBefore }: { campaign: Campaign; you: number; newest: number | null; paidBefore?: Set<number> }) {
   return (
     <div aria-hidden className="wall relative isolate">
       <div className="flex justify-end px-4 sm:px-8">
@@ -34,7 +35,7 @@ export function Wall({ campaign: c, you, newest }: { campaign: Campaign; you: nu
       <div className="string relative z-30" />
       <Town />
       {LAYOUTS.map((l) => {
-        const courses = layWall(c, l.per, l.label, you, newest);
+        const courses = layWall(c, l.per, l.label, you, newest, paidBefore);
         return (
           <div key={l.per} className={`relative ${l.className}`}>
             <div className="wall-plan">
@@ -72,7 +73,8 @@ function Bricks({ of }: { of: Brick[] }) {
       data-early={b.early || undefined}
       data-new={b.isNew || undefined}
       data-gone={b.gone || undefined}
-      style={{ left: `calc(${b.left}% + 1px)`, width: `calc(${b.width}% - 2px)`, "--i": b.i } as React.CSSProperties}
+      data-leaving={b.leaving !== null || undefined}
+      style={{ left: `calc(${b.left}% + 1px)`, width: `calc(${b.width}% - 2px)`, "--i": b.i, "--at": b.leaving === null ? undefined : `${b.leaving}ms` } as React.CSSProperties}
     />
   ));
 }
@@ -83,7 +85,8 @@ function Names({ of, from }: { of: Label[]; from: string }) {
     <span
       key={t.n}
       className="carved @container absolute inset-y-0 overflow-hidden font-display text-[0.9375rem] font-extrabold whitespace-nowrap sm:text-lg lg:text-2xl"
-      style={{ left: `${t.left}%`, width: `${t.width}%` }}
+      data-leaving={t.leaving !== null || undefined}
+      style={{ left: `${t.left}%`, width: `${t.width}%`, "--at": t.leaving === null ? undefined : `${t.leaving}ms` } as React.CSSProperties}
     >
       <span className="flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3">
         <span className="font-sans text-label font-semibold tabular-nums sm:text-small">#{t.n}</span>

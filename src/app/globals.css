@@ -93,6 +93,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
@@ -229,6 +230,27 @@
   }
   .brick[data-gone][data-kind="plain"] {
     background: linear-gradient(#d8bcae, #ecd8cc);
+  }
+  /* A refund, as it happens: the brick is drawn out of the wall towards you, and the hole stays. */
+  .brick[data-leaving]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(90% 130% at 12% -20%, rgb(255 255 255 / 0.6), transparent 62%), linear-gradient(#ffd557, #fbbd22);
+    box-shadow: inset 1px 1.5px 0 rgb(255 255 255 / 0.74), inset -1px -2px 0 rgb(70 25 0 / 0.26), 8px 14px 14px rgb(28 26 59 / 0.35);
+    animation: draw-out 520ms var(--ease-firm) calc(var(--at) + var(--i) * 20ms) both;
+    pointer-events: none;
+  }
+  .brick[data-leaving][data-kind="plain"]::after {
+    background: linear-gradient(#e68a67, #d96f49);
+  }
+  .carved[data-leaving] {
+    animation: show 200ms linear calc(var(--at) + 320ms) both;
+  }
+  [data-offstage] .carved[data-leaving],
+  [data-offstage] .brick[data-leaving]::after {
+    animation-play-state: paused;
   }
   .brick[data-new] {
     animation: lay 340ms var(--ease-fall) both;
@@ -510,6 +532,23 @@
   }
 }
 
+@keyframes draw-out {
+  45% {
+    opacity: 1;
+    transform: translate(-6px, 8px) scale(1.03);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-10px, 16px) scale(1.1);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes lay {
   from {
     opacity: 0;
@@ -547,4 +586,10 @@
     text-shadow:
       1px 1px 0 var(--color-shade), 2px 2px 0 var(--color-shade), 3px 3px 0 var(--color-shade), 4px 4px 0 var(--color-shade), 5px 5px 0 var(--color-shade);
   }
+}
+/* One course of a wall, for a list. The same size everywhere, so it comes after the sizes above. */
+.wall.strip {
+  --row: 1.75rem;
+  --d: 6px;
+  padding-top: var(--d);
 }

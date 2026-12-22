@@ -7,18 +7,22 @@ export function Header({ start = true }: { start?: boolean }) {
   return (
     <header className="flex items-center justify-between px-4 py-4 sm:px-8">
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-display text-xl font-extrabold tracking-tight">
-        <Logo className="h-5 w-auto shrink-0 max-[359px]:hidden sm:h-6" />
-        {site.name}
+        <Logo className="h-5 w-auto shrink-0 sm:h-6" />
+        <span className="max-[359px]:sr-only">{site.name}</span>
       </Link>
-      <div className="flex items-center gap-3 sm:gap-6">
+      <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6">
+        <Link href="/yours" className="inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4">
+          Yours
+        </Link>
         {start && (
           <Link href="/start" className="inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4">
-            <span className="sm:hidden">Start one</span>
-            <span className="hidden sm:inline">Start a campaign</span>
+            <span>
+              Start<span className="max-sm:sr-only"> a campaign</span>
+            </span>
           </Link>
         )}
         <WalletButton />
-      </div>
+      </nav>
     </header>
   );
 }

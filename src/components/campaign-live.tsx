@@ -1,8 +1,9 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
+import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { type Campaign, decode, statusOf } from "@/lib/campaign";
+import { type Campaign, decode, ending, statusOf } from "@/lib/campaign";
 import { TOKEN, exampleNote } from "@/lib/config";
 import { bonusFor, lockedBonus, parseAmount, show, toNumber } from "@/lib/money";
 import { useMyAddress } from "@/lib/my-address";
@@ -15,15 +16,6 @@ import { Wall } from "./wall";
 
 const SPIN = { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)" };
 const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-/** "ends 20 Feb 2027", or a countdown once it's under an hour. */
-function ending(deadline: number, now: number) {
-  const left = deadline - now;
-  if (left <= 0) return "ended";
-  if (left >= 3600) return `ends ${day.format(deadline * 1000)}`;
-  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`;
-}
 
 /** With `intro`, the page leads with the product. Without it, the campaign is the page. */
 export function CampaignLive({ initial, intro, suggested }: { initial: Campaign; intro?: { headline: string; lede: string }; suggested: string }) {
@@ -33,8 +25,18 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
   const [stale, setStale] = useState(false);
   const [pledging, setPledging] = useState(false);
   const [newest, setNewest] = useState<number | null>(null);
+  // Refunds already made when the page opened. Any later one is seen leaving the wall.
+  const [paidBefore] = useState(() => new Set(initial.pledges.filter((p) => p.refunded).map((p) => p.n)));
 
   const wall = useRef<HTMLDivElement>(null);
+  // Bricks leave from the ground up, so they wait until the foot of the wall is on screen.
+  const foot = useRef<HTMLDivElement>(null);
+  const [footSeen, setFootSeen] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setFootSeen(e.isIntersecting));
+    watch.observe(foot.current!);
+    return () => watch.disconnect();
+  }, []);
 
   /** Pass the ledger of a change just made, and it reads again until it has caught up. */
   const refresh = useCallback(async (since = 0) => {
@@ -89,6 +91,15 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
                   : `${status === "open" ? "If this misses its target," : "This missed its target, so"} everyone is refunded in full, and the first ${show(c.early)} ${TOKEN.code} pledged comes back with ${c.bonusBps / 100}% extra.`}
               </p>
               {status === "open" && <CopyLink />}
+              {me === c.organiser && (
+                <p className="mt-2 text-pretty">
+                  You started this one. It’s listed under{" "}
+                  <Link href="/yours" className="underline underline-offset-4">
+                    Yours
+                  </Link>{" "}
+                  whenever you come back.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -161,10 +172,10 @@ export function CampaignLive({ initial, intro, suggested }: { initial: Campaign;
         </div>
       </section>
 
-      <div data-signature ref={wall} className="scroll-mb-4">
-        <Wall campaign={c} you={ok && status === "open" && newest === null ? toNumber(amount) : 0} newest={newest} />
+      <div data-signature data-offstage={!footSeen || undefined} ref={wall} className="scroll-mb-4">
+        <Wall campaign={c} you={ok && status === "open" && newest === null ? toNumber(amount) : 0} newest={newest} paidBefore={paidBefore} />
       </div>
-      <div className="turf z-10 flex flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-4 pb-3 text-small text-white sm:px-8">
+      <div ref={foot} className="turf z-10 flex flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-4 pb-3 text-small text-white sm:px-8">
         <Key>first {show(c.early)}: refund plus {c.bonusBps / 100}%</Key>
         <Key plain>after that: refund in full</Key>
         <span className="tabular-nums sm:ml-auto">
